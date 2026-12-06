@@ -1,3 +1,7 @@
+Based on Enough Visuals
+This project is a fork of Enough Visuals by Wounsee.
+Original code is licensed under GPL-3.0. My changes are also licensed under GPL-3.0.
+
 <div align="center">
 
 <img src="src/main/resources/assets/enough/logo/icon.png" width="96" alt="EnoughVisuals">
