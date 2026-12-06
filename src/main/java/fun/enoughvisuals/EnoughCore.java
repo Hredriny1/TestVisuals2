@@ -161,6 +161,7 @@ public final class EnoughCore {
                 new ItemScroller(),
                 new FTHelper(),
                 new Zoom(),
+                new CustomKnife(),
                 new ItemSwap(),
                 new HitColor(),
                 new LowArmorNotify(),
