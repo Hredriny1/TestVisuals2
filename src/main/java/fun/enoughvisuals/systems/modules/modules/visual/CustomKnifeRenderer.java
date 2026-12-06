@@ -165,6 +165,6 @@ public final class CustomKnifeRenderer {
                 .texture(u, v)
                 .overlay(OverlayTexture.DEFAULT_UV)
                 .light(light)
-                .normal(normal, 0.0F, 0.0F, 1.0F);
+                .normal(entry, 0.0F, 0.0F, 1.0F);
     }
 }
