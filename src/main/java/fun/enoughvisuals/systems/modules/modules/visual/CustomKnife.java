@@ -61,7 +61,7 @@ public final class CustomKnife extends Module {
 
         if (keyDown && !inspectKeyWasDown) {
             inspectStartedAtMs = System.currentTimeMillis();
-            client.player.playSound(SoundEvents.UI_BUTTON_CLICK, 0.7F, 1.7F);
+            client.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.7F, 1.7F);
         }
         inspectKeyWasDown = keyDown;
     }

@@ -38,20 +38,14 @@ public final class CustomKnifeRenderer {
 
         matrices.push();
         try {
-            // Mirror the same compact local model for the opposite hand.
             matrices.scale(side, 1.0F, 1.0F);
-
-            // Fixed blade and central pivot.
             drawBlade(matrices, vertices, light);
             drawBox(matrices, vertices, light,
                     -0.075F, -0.035F, -0.035F,
                     0.075F, 0.005F, 0.035F,
                     125, 130, 138);
-
-            // First butterfly handle.
             drawHandle(matrices, vertices, light, -0.070F, 0.00F, -0.025F);
 
-            // The second handle swings around the pivot during inspect.
             matrices.push();
             try {
                 matrices.translate(0.070F, 0.00F, 0.0F);
@@ -73,7 +67,6 @@ public final class CustomKnifeRenderer {
         float front = -0.012F;
         float back = 0.012F;
 
-        // Tapered, pointed blade profile in the local XY plane.
         float[][] outline = {
                 {-0.045F, -0.025F},
                 { 0.045F, -0.025F},
@@ -82,24 +75,22 @@ public final class CustomKnifeRenderer {
                 {-0.038F,  0.205F}
         };
 
-        // Front and back surfaces, split into triangles for a pointed tip.
         for (int i = 1; i < outline.length - 1; i++) {
             vertex(vertices, entry, position, normal, outline[0][0], outline[0][1], front,
-                    0.08F, 0.05F, 0.10F, 0.94F, 190, 197, 205, light);
+                    0.08F, 0.05F, 190, 197, 205, light);
             vertex(vertices, entry, position, normal, outline[i][0], outline[i][1], front,
-                    0.43F, 0.05F, 0.10F, 0.94F, 205, 211, 218, light);
+                    0.43F, 0.05F, 205, 211, 218, light);
             vertex(vertices, entry, position, normal, outline[i + 1][0], outline[i + 1][1], front,
-                    0.43F, 0.95F, 0.10F, 0.94F, 225, 229, 234, light);
+                    0.43F, 0.95F, 225, 229, 234, light);
 
             vertex(vertices, entry, position, normal, outline[i + 1][0], outline[i + 1][1], back,
-                    0.43F, 0.95F, 0.90F, 0.94F, 150, 157, 165, light);
+                    0.43F, 0.95F, 150, 157, 165, light);
             vertex(vertices, entry, position, normal, outline[i][0], outline[i][1], back,
-                    0.43F, 0.05F, 0.90F, 0.94F, 165, 172, 180, light);
+                    0.43F, 0.05F, 165, 172, 180, light);
             vertex(vertices, entry, position, normal, outline[0][0], outline[0][1], back,
-                    0.08F, 0.05F, 0.90F, 0.94F, 155, 162, 170, light);
+                    0.08F, 0.05F, 155, 162, 170, light);
         }
 
-        // Narrow dark edge around the blade.
         for (int i = 0; i < outline.length; i++) {
             float[] a = outline[i];
             float[] b = outline[(i + 1) % outline.length];
@@ -116,8 +107,6 @@ public final class CustomKnifeRenderer {
                 pivotX - 0.022F, pivotY - 0.335F, z - 0.014F,
                 pivotX + 0.022F, pivotY + 0.015F, z + 0.014F,
                 65, 69, 77);
-
-        // Bright side strips and pivot cap make the two folding handles distinct.
         drawBox(matrices, vertices, light,
                 pivotX - 0.024F, pivotY - 0.300F, z - 0.017F,
                 pivotX - 0.017F, pivotY - 0.065F, z + 0.017F,
@@ -132,7 +121,6 @@ public final class CustomKnifeRenderer {
                                 float minX, float minY, float minZ,
                                 float maxX, float maxY, float maxZ,
                                 int red, int green, int blue) {
-        // Front/back, top/bottom and both sides; a small UV region repeats the surface texture.
         quad(matrices, vertices, light,
                 minX, minY, minZ, maxX, minY, minZ,
                 maxX, maxY, minZ, minX, maxY, minZ, red, green, blue);
@@ -162,26 +150,21 @@ public final class CustomKnifeRenderer {
         MatrixStack.Entry entry = matrices.peek();
         Matrix4f position = entry.getPositionMatrix();
         Matrix3f normal = entry.getNormalMatrix();
-        vertex(vertices, entry, position, normal, x1, y1, z1, 0.0F, 0.0F, 0.0F, 0.0F,
-                red, green, blue, light);
-        vertex(vertices, entry, position, normal, x2, y2, z2, 1.0F, 0.0F, 0.0F, 0.0F,
-                red, green, blue, light);
-        vertex(vertices, entry, position, normal, x3, y3, z3, 1.0F, 1.0F, 0.0F, 0.0F,
-                red, green, blue, light);
-        vertex(vertices, entry, position, normal, x4, y4, z4, 0.0F, 1.0F, 0.0F, 0.0F,
-                red, green, blue, light);
+        vertex(vertices, entry, position, normal, x1, y1, z1, 0.0F, 0.0F, red, green, blue, light);
+        vertex(vertices, entry, position, normal, x2, y2, z2, 1.0F, 0.0F, red, green, blue, light);
+        vertex(vertices, entry, position, normal, x3, y3, z3, 1.0F, 1.0F, red, green, blue, light);
+        vertex(vertices, entry, position, normal, x4, y4, z4, 0.0F, 1.0F, red, green, blue, light);
     }
 
     private static void vertex(VertexConsumer consumer, MatrixStack.Entry entry,
                                Matrix4f position, Matrix3f normal,
                                float x, float y, float z, float u, float v,
-                               float nx, float ny, float nz,
                                int red, int green, int blue, int light) {
         consumer.vertex(position, x, y, z)
                 .color(red, green, blue, 255)
                 .texture(u, v)
                 .overlay(OverlayTexture.DEFAULT_UV)
                 .light(light)
-                .normal(normal, nx, ny, nz);
+                .normal(normal, 0.0F, 0.0F, 1.0F);
     }
 }
