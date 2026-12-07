@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-/** Replaces only the first-person iron-sword model call; all other items use vanilla rendering. */
+/** Replaces first-person sword models with the selected custom knife when the module is enabled. */
 @Mixin(HeldItemRenderer.class)
 public abstract class CustomKnifeHeldItemRendererMixin {
     @Shadow
@@ -28,7 +28,7 @@ public abstract class CustomKnifeHeldItemRendererMixin {
                     target = "Lnet/minecraft/client/render/item/HeldItemRenderer;renderItem(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ModelTransformationMode;ZLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V"
             )
     )
-    private void enough$renderKnifeInsteadOfIronSword(
+    private void enough$renderKnifeInsteadOfSword(
             HeldItemRenderer renderer,
             LivingEntity entity,
             ItemStack item,
@@ -46,11 +46,14 @@ public abstract class CustomKnifeHeldItemRendererMixin {
                     matrices,
                     vertexConsumers,
                     light,
-                    module.getInspectProgress()
+                    module.getInspectProgress(),
+                    module.getIdleProgress(),
+                    module.getSelectedKnife()
             );
             return;
         }
 
+        // Preserve original rendering for everything else
         renderItem(entity, item, renderMode, leftHanded, matrices, vertexConsumers, light);
     }
 }
