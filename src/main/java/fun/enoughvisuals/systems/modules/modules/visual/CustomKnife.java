@@ -5,7 +5,6 @@ import fun.enoughvisuals.systems.modules.api.Category;
 import fun.enoughvisuals.systems.modules.api.Register;
 import fun.enoughvisuals.systems.modules.settings.BindSetting;
 import fun.enoughvisuals.systems.modules.settings.BooleanSetting;
-import fun.enoughvisuals.systems.modules.settings.ModeSetting;
 import fun.enoughvisuals.systems.modules.settings.SliderSetting;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.LivingEntity;
@@ -15,40 +14,26 @@ import net.minecraft.sound.SoundEvents;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Premium first-person custom knife visual.
- * Replaces any sword with a selected CS-style knife model and cinematic animations.
- * Original procedural implementation.
+ * First-person custom knife visual.
+ * Replaces any sword with the loaded OBJ knife model.
  */
 @Register(
         name = "Custom Knife",
         id = "custom_knife",
-        description = "Премиум-замена меча на нож (CS-style) с анимациями осмотра, idle и удара",
+        description = "Заменяет меч на 3D-нож (OBJ) с анимациями",
         category = Category.VISUAL
 )
 public final class CustomKnife extends Module {
     private static final long BASE_INSPECT_DURATION_MS = 1_600L;
     private static CustomKnife instance;
 
-    public final ModeSetting knifeType = add(new ModeSetting(
-            "Нож",
-            "knife_type",
-            "Выбор модели ножа",
-            "Butterfly",
-            "Butterfly",
-            "Karambit",
-            "M9 Bayonet",
-            "Flip Knife",
-            "Skeleton",
-            "Classic"
-    ));
-
     public final SliderSetting scale = add(new SliderSetting(
             "Масштаб",
             "scale",
             "Общий масштаб ножа",
-            1.05,
-            0.6,
-            1.8,
+            1.0,
+            0.4,
+            2.5,
             0.01
     ));
 
@@ -56,9 +41,9 @@ public final class CustomKnife extends Module {
             "Смещение X",
             "offset_x",
             "Горизонтальное смещение",
-            0.12,
-            -0.5,
-            0.5,
+            0.10,
+            -0.6,
+            0.6,
             0.01
     ));
 
@@ -66,17 +51,17 @@ public final class CustomKnife extends Module {
             "Смещение Y",
             "offset_y",
             "Вертикальное смещение",
-            -0.18,
+            -0.15,
             -0.6,
-            0.3,
+            0.4,
             0.01
     ));
 
     public final SliderSetting offsetZ = add(new SliderSetting(
             "Смещение Z",
             "offset_z",
-            "Глубина (ближе/дальше)",
-            0.08,
+            "Глубина",
+            0.05,
             -0.4,
             0.4,
             0.01
@@ -128,7 +113,7 @@ public final class CustomKnife extends Module {
     }
 
     public String getSelectedKnife() {
-        return knifeType.get();
+        return "Karambit";
     }
 
     public double getScale() { return scale.get(); }
@@ -157,7 +142,6 @@ public final class CustomKnife extends Module {
         inspectKeyWasDown = keyDown;
     }
 
-    /** Eased inspect progress [0, 1], speed-aware. */
     public float getInspectProgress() {
         if (inspectStartedAtMs == 0L) return 0.0F;
 
@@ -170,18 +154,15 @@ public final class CustomKnife extends Module {
         }
 
         progress = Math.max(0.0F, Math.min(1.0F, progress));
-        // Smooth ease-in-out with slight overshoot feel
         return progress < 0.5F
                 ? 2.0F * progress * progress
                 : 1.0F - (float) Math.pow(-2.0F * progress + 2.0F, 2.0F) / 2.0F;
     }
 
-    /** Continuous idle phase. */
     public float getIdleProgress() {
         return (System.currentTimeMillis() % 2800L) / 2800.0F;
     }
 
-    /** Approximate hand swing progress from entity. */
     public float getSwingProgress(LivingEntity entity) {
         if (entity == null) return 0.0F;
         try {

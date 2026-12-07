@@ -1,7 +1,9 @@
 package fun.enoughvisuals.systems.modules.modules.visual;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.resource.Resource;
 import net.minecraft.util.Identifier;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -13,40 +15,63 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Simple OBJ loader for first-person knife models.
  * Supports v / vt / vn and faces in v/vt/vn format.
  */
 public final class ObjKnifeModel {
-    private final List<float[]> vertices = new ArrayList<>();
-    private final List<float[]> uvs = new ArrayList<>();
-    private final List<float[]> normals = new ArrayList<>();
-    private final List<int[]> faces = new ArrayList<>(); // each int[] is 9 ints: v1,vt1,vn1, v2,vt2,vn2, v3,vt3,vn3 (triangulated)
+    public final List<float[]> vertices = new ArrayList<>();
+    public final List<float[]> uvs = new ArrayList<>();
+    public final List<float[]> normals = new ArrayList<>();
+    public final List<int[]> faces = new ArrayList<>();
 
     private ObjKnifeModel() {}
 
     public static ObjKnifeModel load(Identifier id) {
         ObjKnifeModel model = new ObjKnifeModel();
-        try (InputStream is = ObjKnifeModel.class.getResourceAsStream("/assets/enoughvisuals/models/knife/" + id.getPath())) {
-            if (is == null) return model;
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+        try {
+            Optional<Resource> resource = MinecraftClient.getInstance().getResourceManager().getResource(id);
+            if (resource.isEmpty()) {
+                System.err.println("[CustomKnife] Model not found: " + id);
+                return model;
+            }
+            try (InputStream is = resource.get().getInputStream();
+                 BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
                 String line;
                 while ((line = reader.readLine()) != null) {
                     line = line.trim();
+                    if (line.isEmpty() || line.startsWith("#")) continue;
                     if (line.startsWith("v ")) {
                         String[] p = line.split("\\s+");
-                        model.vertices.add(new float[]{Float.parseFloat(p[1]), Float.parseFloat(p[2]), Float.parseFloat(p[3])});
+                        if (p.length >= 4) {
+                            model.vertices.add(new float[]{
+                                    Float.parseFloat(p[1]),
+                                    Float.parseFloat(p[2]),
+                                    Float.parseFloat(p[3])
+                            });
+                        }
                     } else if (line.startsWith("vt ")) {
                         String[] p = line.split("\\s+");
-                        model.uvs.add(new float[]{Float.parseFloat(p[1]), Float.parseFloat(p[2])});
+                        if (p.length >= 3) {
+                            model.uvs.add(new float[]{
+                                    Float.parseFloat(p[1]),
+                                    Float.parseFloat(p[2])
+                            });
+                        }
                     } else if (line.startsWith("vn ")) {
                         String[] p = line.split("\\s+");
-                        model.normals.add(new float[]{Float.parseFloat(p[1]), Float.parseFloat(p[2]), Float.parseFloat(p[3])});
+                        if (p.length >= 4) {
+                            model.normals.add(new float[]{
+                                    Float.parseFloat(p[1]),
+                                    Float.parseFloat(p[2]),
+                                    Float.parseFloat(p[3])
+                            });
+                        }
                     } else if (line.startsWith("f ")) {
                         String[] parts = line.substring(2).trim().split("\\s+");
                         if (parts.length < 3) continue;
-                        // Triangulate fan
                         for (int i = 1; i < parts.length - 1; i++) {
                             int[] face = new int[9];
                             parseVertex(parts[0], face, 0);
@@ -57,7 +82,9 @@ public final class ObjKnifeModel {
                     }
                 }
             }
+            System.out.println("[CustomKnife] Loaded model " + id + ": " + model.vertices.size() + " verts, " + model.faces.size() + " faces");
         } catch (Exception e) {
+            System.err.println("[CustomKnife] Failed to load model " + id);
             e.printStackTrace();
         }
         return model;
@@ -68,6 +95,10 @@ public final class ObjKnifeModel {
         out[offset] = p.length > 0 && !p[0].isEmpty() ? Integer.parseInt(p[0]) - 1 : -1;
         out[offset + 1] = p.length > 1 && !p[1].isEmpty() ? Integer.parseInt(p[1]) - 1 : -1;
         out[offset + 2] = p.length > 2 && !p[2].isEmpty() ? Integer.parseInt(p[2]) - 1 : -1;
+    }
+
+    public boolean isEmpty() {
+        return faces.isEmpty() || vertices.isEmpty();
     }
 
     public void render(MatrixStack matrices, VertexConsumer vertices, int light) {
@@ -90,7 +121,7 @@ public final class ObjKnifeModel {
                 normalMat.transform(transformedNormal);
 
                 vertices.vertex(pos, v[0], v[1], v[2])
-                        .color(220, 225, 235, 255)
+                        .color(210, 215, 225, 255)
                         .texture(uv[0], 1.0F - uv[1])
                         .overlay(0)
                         .light(light)

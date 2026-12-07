@@ -9,19 +9,20 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 
 /**
- * Renders the real OBJ Karambit model with existing animations and settings.
+ * Renders the real OBJ knife model with existing animations and settings.
  */
 public final class CustomKnifeRenderer {
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/block/iron_block.png");
-    private static ObjKnifeModel karambitModel;
+    private static final Identifier MODEL_ID = Identifier.of("enoughvisuals", "models/knife/karambit.obj");
+    private static ObjKnifeModel model;
 
     private CustomKnifeRenderer() {}
 
-    private static ObjKnifeModel getKarambit() {
-        if (karambitModel == null) {
-            karambitModel = ObjKnifeModel.load(Identifier.of("enoughvisuals", "models/knife/karambit.obj"));
+    private static ObjKnifeModel getModel() {
+        if (model == null) {
+            model = ObjKnifeModel.load(MODEL_ID);
         }
-        return karambitModel;
+        return model;
     }
 
     public static void render(
@@ -55,41 +56,44 @@ public final class CustomKnifeRenderer {
 
         matrices.push();
         try {
+            // Base position & scale
             matrices.translate((float) ox * side, (float) oy, (float) oz);
-            matrices.scale((float) scale * side * 0.85F, (float) scale * 0.85F, (float) scale * 0.85F);
+            float s = (float) scale * 0.7F;
+            matrices.scale(s * side, s, s);
 
-            // Orient the model so the blade points forward/up nicely
+            // Orient model (Blender OBJ usually needs this)
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F * side));
-            matrices.translate(0.0F, -0.15F, 0.0F);
+            matrices.translate(0.0F, -0.12F, 0.05F);
 
             if (sway) {
-                float breath = (float) Math.sin(idle) * 0.014F;
-                float tiltX = (float) Math.sin(idle * 0.6F) * 2.8F;
-                float tiltY = (float) Math.cos(idle * 0.4F) * 1.8F * side;
+                float breath = (float) Math.sin(idle) * 0.012F;
+                float tiltX = (float) Math.sin(idle * 0.6F) * 2.5F;
+                float tiltY = (float) Math.cos(idle * 0.4F) * 1.6F * side;
                 matrices.translate(0.0F, breath, 0.0F);
                 matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(tiltX));
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(tiltY));
             }
 
             if (swing > 0.01F) {
-                float s = swing;
-                float thrust = (float) Math.sin(s * Math.PI) * 0.20F;
-                float rotZ = (float) Math.sin(s * Math.PI) * 32.0F * side;
-                matrices.translate(0.0F, 0.03F * (1.0F - s), thrust);
+                float sw = swing;
+                float thrust = (float) Math.sin(sw * Math.PI) * 0.18F;
+                float rotZ = (float) Math.sin(sw * Math.PI) * 28.0F * side;
+                matrices.translate(0.0F, 0.02F * (1.0F - sw), thrust);
                 matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(rotZ));
             }
 
             if (inspect > 0.01F) {
                 float i = inspect;
-                matrices.translate(0.03F * side, 0.10F * i, 0.14F * i);
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-28.0F * i));
-                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(42.0F * i * side));
+                matrices.translate(0.02F * side, 0.08F * i, 0.12F * i);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-25.0F * i));
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(38.0F * i * side));
             }
 
-            // For now only the real Karambit OBJ is used for all types.
-            // You can later add more models and switch on knifeType.
-            getKarambit().render(matrices, vertices, light);
+            ObjKnifeModel m = getModel();
+            if (m != null && !m.isEmpty()) {
+                m.render(matrices, vertices, light);
+            }
         } finally {
             matrices.pop();
         }
