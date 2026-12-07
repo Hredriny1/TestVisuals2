@@ -1,0 +1,101 @@
+package fun.enoughvisuals.systems.modules.modules.visual;
+
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Simple OBJ loader for first-person knife models.
+ * Supports v / vt / vn and faces in v/vt/vn format.
+ */
+public final class ObjKnifeModel {
+    private final List<float[]> vertices = new ArrayList<>();
+    private final List<float[]> uvs = new ArrayList<>();
+    private final List<float[]> normals = new ArrayList<>();
+    private final List<int[]> faces = new ArrayList<>(); // each int[] is 9 ints: v1,vt1,vn1, v2,vt2,vn2, v3,vt3,vn3 (triangulated)
+
+    private ObjKnifeModel() {}
+
+    public static ObjKnifeModel load(Identifier id) {
+        ObjKnifeModel model = new ObjKnifeModel();
+        try (InputStream is = ObjKnifeModel.class.getResourceAsStream("/assets/enoughvisuals/models/knife/" + id.getPath())) {
+            if (is == null) return model;
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    line = line.trim();
+                    if (line.startsWith("v ")) {
+                        String[] p = line.split("\\s+");
+                        model.vertices.add(new float[]{Float.parseFloat(p[1]), Float.parseFloat(p[2]), Float.parseFloat(p[3])});
+                    } else if (line.startsWith("vt ")) {
+                        String[] p = line.split("\\s+");
+                        model.uvs.add(new float[]{Float.parseFloat(p[1]), Float.parseFloat(p[2])});
+                    } else if (line.startsWith("vn ")) {
+                        String[] p = line.split("\\s+");
+                        model.normals.add(new float[]{Float.parseFloat(p[1]), Float.parseFloat(p[2]), Float.parseFloat(p[3])});
+                    } else if (line.startsWith("f ")) {
+                        String[] parts = line.substring(2).trim().split("\\s+");
+                        if (parts.length < 3) continue;
+                        // Triangulate fan
+                        for (int i = 1; i < parts.length - 1; i++) {
+                            int[] face = new int[9];
+                            parseVertex(parts[0], face, 0);
+                            parseVertex(parts[i], face, 3);
+                            parseVertex(parts[i + 1], face, 6);
+                            model.faces.add(face);
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return model;
+    }
+
+    private static void parseVertex(String token, int[] out, int offset) {
+        String[] p = token.split("/");
+        out[offset] = p.length > 0 && !p[0].isEmpty() ? Integer.parseInt(p[0]) - 1 : -1;
+        out[offset + 1] = p.length > 1 && !p[1].isEmpty() ? Integer.parseInt(p[1]) - 1 : -1;
+        out[offset + 2] = p.length > 2 && !p[2].isEmpty() ? Integer.parseInt(p[2]) - 1 : -1;
+    }
+
+    public void render(MatrixStack matrices, VertexConsumer vertices, int light) {
+        if (this.faces.isEmpty()) return;
+        MatrixStack.Entry entry = matrices.peek();
+        Matrix4f pos = entry.getPositionMatrix();
+        Matrix3f normalMat = entry.getNormalMatrix();
+
+        for (int[] face : this.faces) {
+            for (int i = 0; i < 3; i++) {
+                int vi = face[i * 3];
+                int ti = face[i * 3 + 1];
+                int ni = face[i * 3 + 2];
+
+                float[] v = vi >= 0 && vi < this.vertices.size() ? this.vertices.get(vi) : new float[]{0, 0, 0};
+                float[] uv = ti >= 0 && ti < this.uvs.size() ? this.uvs.get(ti) : new float[]{0, 0};
+                float[] n = ni >= 0 && ni < this.normals.size() ? this.normals.get(ni) : new float[]{0, 1, 0};
+
+                Vector3f transformedNormal = new Vector3f(n[0], n[1], n[2]);
+                normalMat.transform(transformedNormal);
+
+                vertices.vertex(pos, v[0], v[1], v[2])
+                        .color(220, 225, 235, 255)
+                        .texture(uv[0], 1.0F - uv[1])
+                        .overlay(0)
+                        .light(light)
+                        .normal(entry, transformedNormal.x, transformedNormal.y, transformedNormal.z);
+            }
+        }
+    }
+}
