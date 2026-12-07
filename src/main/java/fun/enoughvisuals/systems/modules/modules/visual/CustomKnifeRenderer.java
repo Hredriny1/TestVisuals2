@@ -241,7 +241,7 @@ public final class CustomKnifeRenderer {
 
     private static void drawBlade(MatrixStack matrices, VertexConsumer vertices, int light,
                                   float baseY, float tipY, float length, float width,
-                                  int r, int g, int b) {
+                                  int r, int g, int blue) {
         MatrixStack.Entry entry = matrices.peek();
         Matrix4f position = entry.getPositionMatrix();
         Matrix3f normal = entry.getNormalMatrix();
@@ -259,27 +259,27 @@ public final class CustomKnifeRenderer {
 
         for (int i = 1; i < outline.length - 1; i++) {
             vertex(vertices, entry, position, normal, outline[0][0], outline[0][1], front,
-                    0.08F, 0.05F, r, g, b, light);
+                    0.08F, 0.05F, r, g, blue, light);
             vertex(vertices, entry, position, normal, outline[i][0], outline[i][1], front,
-                    0.48F, 0.05F, Math.min(255, r + 12), Math.min(255, g + 10), Math.min(255, b + 8), light);
+                    0.48F, 0.05F, Math.min(255, r + 12), Math.min(255, g + 10), Math.min(255, blue + 8), light);
             vertex(vertices, entry, position, normal, outline[i + 1][0], outline[i + 1][1], front,
-                    0.48F, 0.95F, Math.min(255, r + 20), Math.min(255, g + 18), Math.min(255, b + 14), light);
+                    0.48F, 0.95F, Math.min(255, r + 20), Math.min(255, g + 18), Math.min(255, blue + 14), light);
 
             vertex(vertices, entry, position, normal, outline[i + 1][0], outline[i + 1][1], back,
-                    0.48F, 0.95F, Math.max(0, r - 40), Math.max(0, g - 38), Math.max(0, b - 36), light);
+                    0.48F, 0.95F, Math.max(0, r - 40), Math.max(0, g - 38), Math.max(0, blue - 36), light);
             vertex(vertices, entry, position, normal, outline[i][0], outline[i][1], back,
-                    0.48F, 0.05F, Math.max(0, r - 30), Math.max(0, g - 28), Math.max(0, b - 26), light);
+                    0.48F, 0.05F, Math.max(0, r - 30), Math.max(0, g - 28), Math.max(0, blue - 26), light);
             vertex(vertices, entry, position, normal, outline[0][0], outline[0][1], back,
-                    0.08F, 0.05F, Math.max(0, r - 45), Math.max(0, g - 42), Math.max(0, b - 40), light);
+                    0.08F, 0.05F, Math.max(0, r - 45), Math.max(0, g - 42), Math.max(0, blue - 40), light);
         }
 
         for (int i = 0; i < outline.length; i++) {
             float[] a = outline[i];
-            float[] b = outline[(i + 1) % outline.length];
+            float[] next = outline[(i + 1) % outline.length];
             quad(matrices, vertices, light,
-                    a[0], a[1], front, b[0], b[1], front,
-                    b[0], b[1], back, a[0], a[1], back,
-                    Math.max(0, r - 55), Math.max(0, g - 52), Math.max(0, b - 50));
+                    a[0], a[1], front, next[0], next[1], front,
+                    next[0], next[1], back, a[0], a[1], back,
+                    Math.max(0, r - 55), Math.max(0, g - 52), Math.max(0, blue - 50));
         }
     }
 
