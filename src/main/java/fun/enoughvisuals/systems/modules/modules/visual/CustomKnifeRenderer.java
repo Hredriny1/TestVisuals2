@@ -10,7 +10,6 @@ import net.minecraft.util.math.RotationAxis;
 
 /**
  * Renders the real OBJ knife model in first person with proper scale and hand position.
- * Model bounds: ~2.24 x 0.05 x 0.52 — scaled to fit nicely in hand.
  */
 public final class CustomKnifeRenderer {
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/block/iron_block.png");
@@ -57,19 +56,15 @@ public final class CustomKnifeRenderer {
 
         matrices.push();
         try {
-            // Position in the lower-right of the screen (typical first-person item)
             matrices.translate((float) ox * side, (float) oy, (float) oz);
 
-            // Scale: model is ~2.24 units long, we want ~0.4-0.5 in hand
             float s = (float) scale * 0.22F;
             matrices.scale(s * side, s, s);
 
-            // Orient: model is long on X, flat on Y. Rotate so blade points forward/up.
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90.0F * side));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(12.0F));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(8.0F * side));
 
-            // Slight offset so it sits in the palm area
             matrices.translate(0.0F, -0.15F, 0.05F);
 
             if (sway) {

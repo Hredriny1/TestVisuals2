@@ -19,7 +19,6 @@ import java.util.Optional;
 
 /**
  * Simple OBJ loader for first-person knife models.
- * Supports v / vt / vn and faces in v/vt/vn format.
  */
 public final class ObjKnifeModel {
     public final List<float[]> vertices = new ArrayList<>();
@@ -107,6 +106,9 @@ public final class ObjKnifeModel {
         Matrix4f pos = entry.getPositionMatrix();
         Matrix3f normalMat = entry.getNormalMatrix();
 
+        // Metallic silver color with slight blue tint (like polished steel)
+        int r = 180, g = 185, b = 195;
+
         for (int[] face : this.faces) {
             for (int i = 0; i < 3; i++) {
                 int vi = face[i * 3];
@@ -114,14 +116,20 @@ public final class ObjKnifeModel {
                 int ni = face[i * 3 + 2];
 
                 float[] v = vi >= 0 && vi < this.vertices.size() ? this.vertices.get(vi) : new float[]{0, 0, 0};
-                float[] uv = ti >= 0 && ti < this.uvs.size() ? this.uvs.get(ti) : new float[]{0, 0};
+                float[] uv = ti >= 0 && ti < this.uvs.size() ? this.uvs.get(ti) : new float[]{0.5F, 0.5F};
                 float[] n = ni >= 0 && ni < this.normals.size() ? this.normals.get(ni) : new float[]{0, 1, 0};
 
                 Vector3f transformedNormal = new Vector3f(n[0], n[1], n[2]);
                 normalMat.transform(transformedNormal);
 
+                // Simple metallic shading based on normal
+                float shade = 0.65F + Math.abs(transformedNormal.y) * 0.35F;
+                int cr = (int) (r * shade);
+                int cg = (int) (g * shade);
+                int cb = (int) (b * shade);
+
                 vertices.vertex(pos, v[0], v[1], v[2])
-                        .color(210, 215, 225, 255)
+                        .color(cr, cg, cb, 255)
                         .texture(uv[0], 1.0F - uv[1])
                         .overlay(0)
                         .light(light)
