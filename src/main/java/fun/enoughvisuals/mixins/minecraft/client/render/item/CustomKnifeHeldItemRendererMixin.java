@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-/** Replaces first-person sword models with the selected custom knife when the module is enabled. */
+/** Replaces first-person sword models with the selected premium custom knife when the module is enabled. */
 @Mixin(HeldItemRenderer.class)
 public abstract class CustomKnifeHeldItemRendererMixin {
     @Shadow
@@ -40,6 +40,7 @@ public abstract class CustomKnifeHeldItemRendererMixin {
     ) {
         CustomKnife module = CustomKnife.getInstance();
         if (module != null && module.shouldReplace(item)) {
+            float swing = module.getSwingProgress(entity);
             CustomKnifeRenderer.render(
                     entity,
                     leftHanded,
@@ -48,6 +49,7 @@ public abstract class CustomKnifeHeldItemRendererMixin {
                     light,
                     module.getInspectProgress(),
                     module.getIdleProgress(),
+                    swing,
                     module.getSelectedKnife()
             );
             return;

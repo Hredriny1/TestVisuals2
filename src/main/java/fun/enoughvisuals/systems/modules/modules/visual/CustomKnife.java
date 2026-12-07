@@ -4,26 +4,29 @@ import fun.enoughvisuals.systems.modules.Module;
 import fun.enoughvisuals.systems.modules.api.Category;
 import fun.enoughvisuals.systems.modules.api.Register;
 import fun.enoughvisuals.systems.modules.settings.BindSetting;
+import fun.enoughvisuals.systems.modules.settings.BooleanSetting;
 import fun.enoughvisuals.systems.modules.settings.ModeSetting;
+import fun.enoughvisuals.systems.modules.settings.SliderSetting;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundEvents;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Client-side first-person custom knife visual.
- * Replaces any sword with a selected knife model (butterfly, karambit, M9 etc.).
- * Original implementation, not copied from external mods.
+ * Premium first-person custom knife visual.
+ * Replaces any sword with a selected CS-style knife model and cinematic animations.
+ * Original procedural implementation.
  */
 @Register(
         name = "Custom Knife",
         id = "custom_knife",
-        description = "Заменяет любой меч на выбранный нож в первом лице с анимациями",
+        description = "Премиум-замена меча на нож (CS-style) с анимациями осмотра, idle и удара",
         category = Category.VISUAL
 )
 public final class CustomKnife extends Module {
-    private static final long INSPECT_DURATION_MS = 1_400L;
+    private static final long BASE_INSPECT_DURATION_MS = 1_600L;
     private static CustomKnife instance;
 
     public final ModeSetting knifeType = add(new ModeSetting(
@@ -37,6 +40,63 @@ public final class CustomKnife extends Module {
             "Flip Knife",
             "Skeleton",
             "Classic"
+    ));
+
+    public final SliderSetting scale = add(new SliderSetting(
+            "Масштаб",
+            "scale",
+            "Общий масштаб ножа",
+            1.05,
+            0.6,
+            1.8,
+            0.01
+    ));
+
+    public final SliderSetting offsetX = add(new SliderSetting(
+            "Смещение X",
+            "offset_x",
+            "Горизонтальное смещение",
+            0.12,
+            -0.5,
+            0.5,
+            0.01
+    ));
+
+    public final SliderSetting offsetY = add(new SliderSetting(
+            "Смещение Y",
+            "offset_y",
+            "Вертикальное смещение",
+            -0.18,
+            -0.6,
+            0.3,
+            0.01
+    ));
+
+    public final SliderSetting offsetZ = add(new SliderSetting(
+            "Смещение Z",
+            "offset_z",
+            "Глубина (ближе/дальше)",
+            0.08,
+            -0.4,
+            0.4,
+            0.01
+    ));
+
+    public final SliderSetting inspectSpeed = add(new SliderSetting(
+            "Скорость осмотра",
+            "inspect_speed",
+            "Множитель скорости анимации осмотра",
+            1.0,
+            0.4,
+            2.2,
+            0.05
+    ));
+
+    public final BooleanSetting idleSway = add(new BooleanSetting(
+            "Idle покачивание",
+            "idle_sway",
+            "Плавное покачивание в руке",
+            true
     ));
 
     public final BindSetting inspectKey = add(new BindSetting(
@@ -71,6 +131,12 @@ public final class CustomKnife extends Module {
         return knifeType.get();
     }
 
+    public double getScale() { return scale.get(); }
+    public double getOffsetX() { return offsetX.get(); }
+    public double getOffsetY() { return offsetY.get(); }
+    public double getOffsetZ() { return offsetZ.get(); }
+    public boolean isIdleSwayEnabled() { return idleSway.get(); }
+
     @Override
     public void onTick() {
         MinecraftClient client = mc;
@@ -86,31 +152,42 @@ public final class CustomKnife extends Module {
 
         if (keyDown && !inspectKeyWasDown) {
             inspectStartedAtMs = System.currentTimeMillis();
-            client.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.55F, 1.85F);
+            client.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.45F, 1.9F);
         }
         inspectKeyWasDown = keyDown;
     }
 
-    /** Returns the eased inspect animation progress in the range [0, 1]. */
+    /** Eased inspect progress [0, 1], speed-aware. */
     public float getInspectProgress() {
         if (inspectStartedAtMs == 0L) return 0.0F;
 
-        float progress = (System.currentTimeMillis() - inspectStartedAtMs)
-                / (float) INSPECT_DURATION_MS;
+        double speed = Math.max(0.4, inspectSpeed.get());
+        long duration = (long) (BASE_INSPECT_DURATION_MS / speed);
+        float progress = (System.currentTimeMillis() - inspectStartedAtMs) / (float) duration;
         if (progress >= 1.0F) {
             inspectStartedAtMs = 0L;
             return 0.0F;
         }
 
         progress = Math.max(0.0F, Math.min(1.0F, progress));
-        // Smooth ease in-out
+        // Smooth ease-in-out with slight overshoot feel
         return progress < 0.5F
                 ? 2.0F * progress * progress
                 : 1.0F - (float) Math.pow(-2.0F * progress + 2.0F, 2.0F) / 2.0F;
     }
 
-    /** Continuous idle bob progress 0..1 based on time */
+    /** Continuous idle phase. */
     public float getIdleProgress() {
-        return (System.currentTimeMillis() % 2400L) / 2400.0F;
+        return (System.currentTimeMillis() % 2800L) / 2800.0F;
+    }
+
+    /** Approximate hand swing progress from entity. */
+    public float getSwingProgress(LivingEntity entity) {
+        if (entity == null) return 0.0F;
+        try {
+            return Math.max(0.0F, Math.min(1.0F, entity.getHandSwingProgress(1.0F)));
+        } catch (Exception ignored) {
+            return 0.0F;
+        }
     }
 }
