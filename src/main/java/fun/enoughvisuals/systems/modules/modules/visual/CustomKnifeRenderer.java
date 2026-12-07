@@ -56,20 +56,22 @@ public final class CustomKnifeRenderer {
 
         matrices.push();
         try {
-            // Base position & scale
+            // Position in hand
             matrices.translate((float) ox * side, (float) oy, (float) oz);
-            float s = (float) scale * 0.7F;
+
+            // Much smaller scale - Blender models are usually too big for Minecraft items
+            float s = (float) scale * 0.045F;
             matrices.scale(s * side, s, s);
 
-            // Orient model (Blender OBJ usually needs this)
+            // Orientation for typical Blender knife OBJ
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F * side));
-            matrices.translate(0.0F, -0.12F, 0.05F);
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(90.0F * side));
+            matrices.translate(0.0F, 0.0F, 0.0F);
 
             if (sway) {
-                float breath = (float) Math.sin(idle) * 0.012F;
-                float tiltX = (float) Math.sin(idle * 0.6F) * 2.5F;
-                float tiltY = (float) Math.cos(idle * 0.4F) * 1.6F * side;
+                float breath = (float) Math.sin(idle) * 0.4F;
+                float tiltX = (float) Math.sin(idle * 0.6F) * 3.0F;
+                float tiltY = (float) Math.cos(idle * 0.4F) * 2.0F * side;
                 matrices.translate(0.0F, breath, 0.0F);
                 matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(tiltX));
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(tiltY));
@@ -77,17 +79,17 @@ public final class CustomKnifeRenderer {
 
             if (swing > 0.01F) {
                 float sw = swing;
-                float thrust = (float) Math.sin(sw * Math.PI) * 0.18F;
-                float rotZ = (float) Math.sin(sw * Math.PI) * 28.0F * side;
-                matrices.translate(0.0F, 0.02F * (1.0F - sw), thrust);
+                float thrust = (float) Math.sin(sw * Math.PI) * 6.0F;
+                float rotZ = (float) Math.sin(sw * Math.PI) * 25.0F * side;
+                matrices.translate(0.0F, 0.0F, thrust);
                 matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(rotZ));
             }
 
             if (inspect > 0.01F) {
                 float i = inspect;
-                matrices.translate(0.02F * side, 0.08F * i, 0.12F * i);
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-25.0F * i));
-                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(38.0F * i * side));
+                matrices.translate(1.5F * side * i, 2.0F * i, 3.0F * i);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-30.0F * i));
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(45.0F * i * side));
             }
 
             ObjKnifeModel m = getModel();
