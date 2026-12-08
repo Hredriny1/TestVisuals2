@@ -8,11 +8,10 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
-import org.lwjgl.opengl.GL11;
 
 /**
- * Renders the OBJ knife in first person.
- * Fixed: uniform scale, no culling, solid metallic color, better orientation.
+ * Renders the OBJ knife in first person, tuned to CS-style hold
+ * (lower-right, blade forward, reasonable size).
  */
 public final class CustomKnifeRenderer {
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/block/white_concrete.png");
@@ -57,31 +56,26 @@ public final class CustomKnifeRenderer {
                 RenderLayer.getEntityCutoutNoCull(TEXTURE)
         );
 
-        // Disable face culling so we see both sides of thin geometry
         RenderSystem.disableCull();
 
         matrices.push();
         try {
-            // Position in hand
-            matrices.translate((float) ox * side, (float) oy, (float) oz);
+            // Position in lower-right, similar to CS knife hold
+            matrices.translate((float) ox * side + 0.18F * side, (float) oy - 0.12F, (float) oz + 0.05F);
 
-            // Uniform scale. Model is ~2.24 long on X. 0.18 brings it to ~0.4 blocks.
-            float s = (float) scale * 0.18F;
-            matrices.scale(s, s, s); // same on all axes
+            // Scale: model ~2.24 long. 0.14 gives ~0.31 blocks — closer to video size
+            float s = (float) scale * 0.14F;
+            matrices.scale(s, s, s);
 
-            // Orientation: make the blade point forward (negative Z in first-person)
-            // Model is long on X, flat on Y.
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90.0F));
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(15.0F * side));
-
-            // Center it a bit
-            matrices.translate(0.0F, 0.0F, 0.0F);
+            // Orientation: blade points roughly forward-right, handle back
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-70.0F * side));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(25.0F));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(12.0F * side));
 
             if (sway) {
-                float breath = (float) Math.sin(idle) * 0.02F;
-                float tiltX = (float) Math.sin(idle * 0.5F) * 2.0F;
-                float tiltY = (float) Math.cos(idle * 0.3F) * 1.5F * side;
+                float breath = (float) Math.sin(idle) * 0.018F;
+                float tiltX = (float) Math.sin(idle * 0.45F) * 1.8F;
+                float tiltY = (float) Math.cos(idle * 0.28F) * 1.2F * side;
                 matrices.translate(0.0F, breath, 0.0F);
                 matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(tiltX));
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(tiltY));
@@ -89,17 +83,20 @@ public final class CustomKnifeRenderer {
 
             if (swing > 0.01F) {
                 float sw = swing;
-                float thrust = (float) Math.sin(sw * Math.PI) * 0.25F;
-                float rotZ = (float) Math.sin(sw * Math.PI) * 30.0F * side;
-                matrices.translate(0.0F, 0.0F, thrust);
+                float thrust = (float) Math.sin(sw * Math.PI) * 0.28F;
+                float rotZ = (float) Math.sin(sw * Math.PI) * 42.0F * side;
+                matrices.translate(0.0F, 0.02F * (1.0F - sw), thrust);
                 matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(rotZ));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-18.0F * sw));
             }
 
             if (inspect > 0.01F) {
                 float i = inspect;
-                matrices.translate(0.05F * side, 0.12F * i, 0.18F * i);
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-35.0F * i));
-                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(50.0F * i * side));
+                // Bring it more center and rotate for inspect
+                matrices.translate(0.06F * side, 0.14F * i, 0.20F * i);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-40.0F * i));
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(55.0F * i * side));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(20.0F * i * side));
             }
 
             ObjKnifeModel m = getModel();
