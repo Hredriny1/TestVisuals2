@@ -10,7 +10,7 @@ import net.minecraft.util.math.RotationAxis;
 import software.bernie.geckolib.renderer.GeoObjectRenderer;
 
 /**
- * Renders CS2 knife models via GeckoLib 4.8 in first person.
+ * Renders CS2 knife via GeckoLib 4.8.
  */
 public final class GeckoKnifeRenderer {
     private static final GeckoKnifeRenderer INSTANCE = new GeckoKnifeRenderer();
@@ -72,7 +72,8 @@ public final class GeckoKnifeRenderer {
             RenderLayer layer = RenderLayer.getEntityCutoutNoCull(texture);
             VertexConsumer buffer = vertexConsumers.getBuffer(layer);
 
-            this.renderer.render(matrices, KnifeAnimatable.INSTANCE, vertexConsumers, layer, buffer, light);
+            // Extra float is partial tick
+            this.renderer.render(matrices, KnifeAnimatable.INSTANCE, vertexConsumers, layer, buffer, light, 0.0F);
         } finally {
             matrices.pop();
         }

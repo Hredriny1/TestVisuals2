@@ -2,9 +2,10 @@ package fun.enoughvisuals.systems.modules.modules.visual.knife;
 
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.GeoRenderer;
 
 /**
- * Resolves geo/texture/animation for the current knife (GeckoLib 4.8).
+ * Geo model for knife (GeckoLib 4.8 signature).
  */
 public class KnifeGeoModel extends GeoModel<KnifeAnimatable> {
     private static final String MOD = "enoughvisuals";
@@ -20,7 +21,7 @@ public class KnifeGeoModel extends GeoModel<KnifeAnimatable> {
     }
 
     @Override
-    public Identifier getTextureResource(KnifeAnimatable animatable) {
+    public Identifier getTextureResource(KnifeAnimatable animatable, GeoRenderer<KnifeAnimatable> renderer) {
         return Identifier.of(MOD, "textures/item/" + knifeId + ".png");
     }
 

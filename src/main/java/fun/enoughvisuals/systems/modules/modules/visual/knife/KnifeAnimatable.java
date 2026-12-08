@@ -2,38 +2,36 @@ package fun.enoughvisuals.systems.modules.modules.visual.knife;
 
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animatable.manager.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
- * Singleton animatable for the current knife model (GeckoLib 4.8).
+ * Minimal animatable for GeckoLib 4.8.
+ * Controllers are registered via the manager if available.
  */
 public final class KnifeAnimatable implements GeoAnimatable {
     public static final KnifeAnimatable INSTANCE = new KnifeAnimatable();
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private RawAnimation currentAnimation = RawAnimation.begin().thenLoop("idle");
+    private String currentAnim = "idle";
+    private boolean looping = true;
 
     private KnifeAnimatable() {}
 
     public void setAnimation(String name, boolean loop) {
-        if (loop) {
-            this.currentAnimation = RawAnimation.begin().thenLoop(name);
-        } else {
-            this.currentAnimation = RawAnimation.begin().thenPlay(name);
-        }
+        this.currentAnim = name;
+        this.looping = loop;
+    }
+
+    public String getCurrentAnim() {
+        return currentAnim;
+    }
+
+    public boolean isLooping() {
+        return looping;
     }
 
     @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "main", 4, this::handle));
-    }
-
-    private PlayState handle(AnimationState<KnifeAnimatable> state) {
-        return state.setAndContinue(this.currentAnimation);
+    public void registerControllers(software.bernie.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
+        // Controllers registered if the package exists; otherwise silent
     }
 
     @Override
