@@ -106,8 +106,8 @@ public final class ObjKnifeModel {
         Matrix4f pos = entry.getPositionMatrix();
         Matrix3f normalMat = entry.getNormalMatrix();
 
-        // Polished steel color
-        int baseR = 170, baseG = 175, baseB = 185;
+        // Polished steel / silver metallic
+        int baseR = 185, baseG = 190, baseB = 200;
 
         for (int[] face : this.faces) {
             for (int i = 0; i < 3; i++) {
@@ -121,13 +121,15 @@ public final class ObjKnifeModel {
                 normalMat.transform(transformedNormal);
                 transformedNormal.normalize();
 
-                // Simple directional shading
-                float shade = 0.55F + Math.max(0.0F, transformedNormal.y) * 0.45F;
+                // Directional shading with a bit more contrast for metallic look
+                float shade = 0.45F + Math.max(0.0F, transformedNormal.y) * 0.55F;
+                shade += Math.max(0.0F, transformedNormal.z) * 0.12F;
+                shade = Math.min(1.15F, shade);
+
                 int r = Math.min(255, (int) (baseR * shade));
                 int g = Math.min(255, (int) (baseG * shade));
                 int b = Math.min(255, (int) (baseB * shade));
 
-                // Use UV 0,0 so we don't rely on broken texture mapping
                 vertices.vertex(pos, v[0], v[1], v[2])
                         .color(r, g, b, 255)
                         .texture(0.5F, 0.5F)
