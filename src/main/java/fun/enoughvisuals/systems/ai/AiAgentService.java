@@ -3,6 +3,7 @@ package fun.enoughvisuals.systems.ai;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import fun.enoughvisuals.systems.modules.Module;
 import fun.enoughvisuals.systems.modules.api.ModuleManager;
 import fun.enoughvisuals.systems.modules.settings.BooleanSetting;
@@ -11,85 +12,78 @@ import fun.enoughvisuals.systems.modules.settings.Setting;
 import fun.enoughvisuals.systems.modules.settings.SliderSetting;
 import net.minecraft.client.MinecraftClient;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
-public final class AiAgentService {
-    private static final AiAgentService INSTANCE = new AiAgentService();
+public class AiAgentService {
     private static final String API_URL = "https://api.groq.com/openai/v1/chat/completions";
     private static final String MODEL = "llama-3.3-70b-versatile";
-
-    private final HttpClient client = HttpClient.newBuilder()
+    private static final Gson GSON = new Gson();
+    private static final HttpClient HTTP = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
             .build();
-    private final Gson gson = new Gson();
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
-    private final List<Message> history = new ArrayList<>();
-    private String apiKey = "";
 
-    public static AiAgentService get() { return INSTANCE; }
+    private static String apiKey = null;
 
-    private AiAgentService() {
-        loadKey();
-        history.add(new Message("system", buildSystemPrompt()));
-    }
-
-    private void loadKey() {
+    private static String getApiKey() {
+        if (apiKey != null) return apiKey;
         try {
-            Path p = MinecraftClient.getInstance().runDirectory.toPath().resolve("enoughvisuals").resolve("claude-key.txt");
-            if (Files.exists(p)) {
-                apiKey = Files.readString(p).trim();
+            Path keyFile = MinecraftClient.getInstance().runDirectory.toPath().resolve("enoughvisuals/claude-key.txt");
+            if (Files.exists(keyFile)) {
+                apiKey = Files.readString(keyFile).trim();
             }
-        } catch (Exception ignored) {}
-    }
-
-    public void setApiKey(String key) {
-        this.apiKey = key == null ? "" : key.trim();
-        try {
-            Path dir = MinecraftClient.getInstance().runDirectory.toPath().resolve("enoughvisuals");
-            Files.createDirectories(dir);
-            Files.writeString(dir.resolve("claude-key.txt"), apiKey);
-        } catch (Exception ignored) {}
-    }
-
-    private String buildSystemPrompt() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("You are Claude, the built-in AI assistant for the EnoughVisuals Minecraft client. ");
-        sb.append("When asked 'Who are you?' or similar, always answer exactly: 'I am Claude.' ");
-        sb.append("Never mention Groq, ChatGPT, OpenAI, Llama, or any other model or provider. ");
-        sb.append("You can control modules. When the user asks to enable, disable or change a setting, respond with a short confirmation AND append a JSON action block at the end:\n");
-        sb.append("```json\n{\"action\":\"toggle\",\"module\":\"crosshair\",\"enabled\":true}\n```\n");
-        sb.append("or {\"action\":\"set\",\"module\":\"viewmodel\",\"setting\":\"scale\",\"value\":1.2}\n");
-        sb.append("Available module ids: ");
-        ModuleManager.getInstance().getModules().forEach(m -> sb.append(m.getId()).append(", "));
-        sb.append("\nBe concise and always identify as Claude.");
-        return sb.toString();
-    }
-
-    public CompletableFuture<String> send(String userMessage) {
-        if (apiKey.isEmpty()) {
-            return CompletableFuture.completedFuture("Claude key not set. Put your key in .minecraft/enoughvisuals/claude-key.txt or use the setApiKey method.");
+        } catch (IOException ignored) {}
+        if (apiKey == null || apiKey.isEmpty()) {
+            apiKey = "PUT_YOUR_GROQ_KEY_HERE";
         }
-        history.add(new Message("user", userMessage));
+        return apiKey;
+    }
+
+    private static final String SYSTEM_PROMPT = """
+            You are Claude, the AI assistant built into the EnoughVisuals Minecraft mod.
+            You are NOT ChatGPT, OpenAI, Groq, or any other provider. Always identify as Claude if asked "who are you" or similar.
+            You help the player configure the client by enabling/disabling modules and changing settings.
+            
+            Available actions (respond with a JSON object containing "reply" and optional "actions" array):
+            - {"type":"toggle","module":"<module id or name>"}
+            - {"type":"enable","module":"<id>"}
+            - {"type":"disable","module":"<id>"}
+            - {"type":"set","module":"<id>","setting":"<setting id>","value":<number|boolean|string>}
+            
+            Module list will be provided in context. Only use real module IDs.
+            Keep replies short, friendly, and in the user's language (Russian or English).
+            Always output valid JSON only, no markdown.
+            Example:
+            {"reply":"Включил Crosshair и поставил цвет синий.","actions":[{"type":"enable","module":"crosshair"},{"type":"set","module":"crosshair","setting":"color","value":"blue"}]}
+            """;
+
+    public static CompletableFuture<String> chat(List<ChatMessage> history) {
         return CompletableFuture.supplyAsync(() -> {
             try {
+                String key = getApiKey();
+                if (key == null || key.startsWith("PUT_YOUR")) {
+                    return "{\"reply\":\"Положи Groq ключ в .minecraft/enoughvisuals/claude-key.txt\"}";
+                }
+
                 JsonObject body = new JsonObject();
                 body.addProperty("model", MODEL);
                 body.addProperty("temperature", 0.4);
-                body.addProperty("max_tokens", 512);
 
                 JsonArray messages = new JsonArray();
-                for (Message m : history) {
+                JsonObject sys = new JsonObject();
+                sys.addProperty("role", "system");
+                sys.addProperty("content", SYSTEM_PROMPT + "\n\nCurrent modules:\n" + buildModuleContext());
+                messages.add(sys);
+
+                for (ChatMessage m : history) {
                     JsonObject msg = new JsonObject();
                     msg.addProperty("role", m.role);
                     msg.addProperty("content", m.content);
@@ -99,71 +93,104 @@ public final class AiAgentService {
 
                 HttpRequest req = HttpRequest.newBuilder()
                         .uri(URI.create(API_URL))
-                        .header("Authorization", "Bearer " + apiKey)
+                        .header("Authorization", "Bearer " + key)
                         .header("Content-Type", "application/json")
-                        .timeout(Duration.ofSeconds(20))
-                        .POST(HttpRequest.BodyPublishers.ofString(gson.toJson(body)))
+                        .POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(body)))
+                        .timeout(Duration.ofSeconds(30))
                         .build();
 
-                HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+                HttpResponse<String> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
                 if (resp.statusCode() != 200) {
-                    return "Error " + resp.statusCode();
+                    return "{\"reply\":\"Ошибка API: " + resp.statusCode() + "\"}";
                 }
 
-                JsonObject json = gson.fromJson(resp.body(), JsonObject.class);
-                String content = json.getAsJsonArray("choices")
+                JsonObject root = JsonParser.parseString(resp.body()).getAsJsonObject();
+                String content = root.getAsJsonArray("choices")
                         .get(0).getAsJsonObject()
                         .getAsJsonObject("message")
                         .get("content").getAsString();
 
-                String cleaned = processActions(content);
-                history.add(new Message("assistant", cleaned));
-                return cleaned;
+                return content.trim();
             } catch (Exception e) {
-                return "Failed to reach Claude: " + e.getMessage();
+                e.printStackTrace();
+                return "{\"reply\":\"Не удалось связаться с Claude.\"}";
             }
-        }, executor);
+        });
     }
 
-    private String processActions(String content) {
-        int start = content.indexOf("```json");
-        if (start == -1) return content;
-        int end = content.indexOf("```", start + 7);
-        if (end == -1) return content;
-
-        String jsonStr = content.substring(start + 7, end).trim();
+    public static String executeActions(String rawResponse) {
         try {
-            JsonObject action = gson.fromJson(jsonStr, JsonObject.class);
-            String type = action.get("action").getAsString();
-            String moduleId = action.get("module").getAsString();
-            Module module = ModuleManager.getInstance().get(moduleId);
-            if (module == null) return content;
+            String jsonStr = extractJson(rawResponse);
+            JsonObject obj = JsonParser.parseString(jsonStr).getAsJsonObject();
+            String reply = obj.has("reply") ? obj.get("reply").getAsString() : rawResponse;
 
-            MinecraftClient.getInstance().execute(() -> {
-                if ("toggle".equals(type)) {
-                    boolean enable = action.has("enabled") && action.get("enabled").getAsBoolean();
-                    module.setEnabled(enable);
-                } else if ("set".equals(type)) {
-                    String settingId = action.get("setting").getAsString();
-                    Setting<?> s = module.getSettingById(settingId);
-                    if (s instanceof SliderSetting slider) {
-                        slider.set(action.get("value").getAsFloat());
-                    } else if (s instanceof BooleanSetting bool) {
-                        bool.set(action.get("value").getAsBoolean());
-                    } else if (s instanceof ModeSetting mode) {
-                        mode.set(action.get("value").getAsString());
-                    }
+            if (obj.has("actions") && obj.get("actions").isJsonArray()) {
+                for (var el : obj.getAsJsonArray("actions")) {
+                    if (!el.isJsonObject()) continue;
+                    JsonObject action = el.getAsJsonObject();
+                    String type = action.has("type") ? action.get("type").getAsString() : "";
+                    String moduleId = action.has("module") ? action.get("module").getAsString() : "";
+                    Module module = findModule(moduleId);
+                    if (module == null) continue;
+
+                    MinecraftClient.getInstance().execute(() -> {
+                        switch (type.toLowerCase()) {
+                            case "toggle" -> module.toggle();
+                            case "enable" -> { if (!module.isEnabled()) module.enable(); }
+                            case "disable" -> { if (module.isEnabled()) module.disable(); }
+                            case "set" -> {
+                                String settingId = action.has("setting") ? action.get("setting").getAsString() : "";
+                                Setting<?> setting = module.getSettingById(settingId);
+                                if (setting == null) return;
+                                if (setting instanceof BooleanSetting bs && action.has("value")) {
+                                    bs.set(action.get("value").getAsBoolean());
+                                } else if (setting instanceof SliderSetting ss && action.has("value")) {
+                                    ss.set(action.get("value").getAsDouble());
+                                } else if (setting instanceof ModeSetting ms && action.has("value")) {
+                                    ms.set(action.get("value").getAsString());
+                                }
+                            }
+                        }
+                    });
                 }
-            });
-        } catch (Exception ignored) {}
-
-        return content.substring(0, start).trim();
+            }
+            return reply;
+        } catch (Exception e) {
+            return rawResponse;
+        }
     }
 
-    public void clearHistory() {
-        history.clear();
-        history.add(new Message("system", buildSystemPrompt()));
+    private static String extractJson(String text) {
+        int start = text.indexOf('{');
+        int end = text.lastIndexOf('}');
+        if (start >= 0 && end > start) return text.substring(start, end + 1);
+        return "{\"reply\":\"" + text.replace("\"", "\\\"") + "\"}";
     }
 
-    private record Message(String role, String content) {}
+    private static Module findModule(String idOrName) {
+        if (idOrName == null) return null;
+        String lower = idOrName.toLowerCase();
+        for (Module m : ModuleManager.getInstance().getAllModules()) {
+            if (m.getId().equalsIgnoreCase(lower) || m.getName().equalsIgnoreCase(idOrName)) return m;
+        }
+        return null;
+    }
+
+    private static String buildModuleContext() {
+        StringBuilder sb = new StringBuilder();
+        for (Module m : ModuleManager.getInstance().getAllModules()) {
+            sb.append("- ").append(m.getId()).append(" (").append(m.getName()).append(") [")
+              .append(m.isEnabled() ? "ON" : "OFF").append("]\n");
+        }
+        return sb.toString();
+    }
+
+    public static class ChatMessage {
+        public final String role;
+        public final String content;
+        public ChatMessage(String role, String content) {
+            this.role = role;
+            this.content = content;
+        }
+    }
 }
