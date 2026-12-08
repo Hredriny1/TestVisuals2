@@ -44,6 +44,8 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Build
+        env:
+          DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
         run: ./gradlew remapJar --no-daemon --stacktrace
 
       - name: Collect artifact
