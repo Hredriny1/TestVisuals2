@@ -19,7 +19,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** Minimal synchronous Discord IPC client. All pipe I/O stays on one worker. */
 public final class DiscordPresenceService {
     private static final Logger LOGGER = LoggerFactory.getLogger("EnoughVisuals/DiscordRPC");
-    private static final long APPLICATION_ID = 1526949056717258823L;
+    // Application ID is read from DISCORD_APP_ID env var (GitHub Secrets in CI).
+    // Falls back to the public value for local development.
+    private static final long APPLICATION_ID = loadApplicationId();
     private static final long STARTED_AT = System.currentTimeMillis() / 1000L;
     private static final long REPUBLISH_INTERVAL_MS = TimeUnit.MINUTES.toMillis(2);
     private static final DiscordPresenceService INSTANCE = new DiscordPresenceService();
@@ -36,6 +38,18 @@ public final class DiscordPresenceService {
     private volatile long lastActivityUpdateAt;
 
     private DiscordPresenceService() {
+    }
+
+    private static long loadApplicationId() {
+        String env = System.getenv("DISCORD_APP_ID");
+        if (env != null && !env.isBlank()) {
+            try {
+                return Long.parseUnsignedLong(env.trim());
+            } catch (NumberFormatException ignored) {
+                LOGGER.warn("Invalid DISCORD_APP_ID environment variable, using fallback");
+            }
+        }
+        return 1526949056717258823L;
     }
 
     public static DiscordPresenceService getInstance() {
