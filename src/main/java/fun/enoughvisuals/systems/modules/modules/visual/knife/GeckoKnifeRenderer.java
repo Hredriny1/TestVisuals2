@@ -10,7 +10,7 @@ import net.minecraft.util.math.RotationAxis;
 import software.bernie.geckolib.renderer.GeoObjectRenderer;
 
 /**
- * Renders CS2 knife models via GeckoLib in first person.
+ * Renders CS2 knife models via GeckoLib 4.8 in first person.
  */
 public final class GeckoKnifeRenderer {
     private static final GeckoKnifeRenderer INSTANCE = new GeckoKnifeRenderer();
@@ -42,14 +42,12 @@ public final class GeckoKnifeRenderer {
             float swingProgress,
             String knifeType
     ) {
-        // Map knife type to model id
         String id = "butterfly";
         if (knifeType != null && knifeType.toLowerCase().contains("karambit")) {
             id = "karambit";
         }
         setKnife(id);
 
-        // Simple animation state
         if (inspectProgress > 0.1F) {
             KnifeAnimatable.INSTANCE.setAnimation("inspect", false);
         } else if (swingProgress > 0.1F) {
@@ -62,10 +60,8 @@ public final class GeckoKnifeRenderer {
 
         matrices.push();
         try {
-            // Position in lower-right
             matrices.translate(0.22F * side, -0.18F, 0.05F);
 
-            // Scale and orient
             float s = 0.55F;
             matrices.scale(s * side, s, s);
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-80.0F * side));
@@ -76,7 +72,7 @@ public final class GeckoKnifeRenderer {
             RenderLayer layer = RenderLayer.getEntityCutoutNoCull(texture);
             VertexConsumer buffer = vertexConsumers.getBuffer(layer);
 
-            this.renderer.render(matrices, KnifeAnimatable.INSTANCE, vertexConsumers, layer, buffer, light, 0.0F);
+            this.renderer.render(matrices, KnifeAnimatable.INSTANCE, vertexConsumers, layer, buffer, light);
         } finally {
             matrices.pop();
         }

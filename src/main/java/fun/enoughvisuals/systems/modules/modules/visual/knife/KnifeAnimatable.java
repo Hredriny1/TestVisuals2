@@ -1,17 +1,16 @@
 package fun.enoughvisuals.systems.modules.modules.visual.knife;
 
 import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animatable.manager.AnimatableManager;
-import software.bernie.geckolib.animatable.processing.AnimationController;
-import software.bernie.geckolib.animatable.processing.AnimationTest;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
-import software.bernie.geckolib.util.RenderUtil;
 
 /**
- * Singleton animatable for the current knife model.
+ * Singleton animatable for the current knife model (GeckoLib 4.8).
  */
 public final class KnifeAnimatable implements GeoAnimatable {
     public static final KnifeAnimatable INSTANCE = new KnifeAnimatable();
@@ -30,20 +29,20 @@ public final class KnifeAnimatable implements GeoAnimatable {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<KnifeAnimatable>("main", 4, this::handle));
+        controllers.add(new AnimationController<>(this, "main", 4, this::handle));
     }
 
-    private PlayState handle(AnimationTest<KnifeAnimatable> test) {
-        return test.setAndContinue(this.currentAnimation);
-    }
-
-    @Override
-    public double getTick(Object object) {
-        return RenderUtil.getCurrentTick();
+    private PlayState handle(AnimationState<KnifeAnimatable> state) {
+        return state.setAndContinue(this.currentAnimation);
     }
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.cache;
+    }
+
+    @Override
+    public double getTick(Object object) {
+        return 0;
     }
 }
