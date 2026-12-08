@@ -31,7 +31,7 @@ public final class CustomKnife extends Module {
             "Масштаб",
             "scale",
             "Общий масштаб ножа",
-            1.0,
+            1.15,
             0.4,
             2.5,
             0.01
@@ -41,7 +41,7 @@ public final class CustomKnife extends Module {
             "Смещение X",
             "offset_x",
             "Горизонтальное смещение",
-            0.10,
+            0.05,
             -0.6,
             0.6,
             0.01
@@ -51,7 +51,7 @@ public final class CustomKnife extends Module {
             "Смещение Y",
             "offset_y",
             "Вертикальное смещение",
-            -0.15,
+            -0.08,
             -0.6,
             0.4,
             0.01
@@ -61,7 +61,7 @@ public final class CustomKnife extends Module {
             "Смещение Z",
             "offset_z",
             "Глубина",
-            0.05,
+            0.02,
             -0.4,
             0.4,
             0.01
