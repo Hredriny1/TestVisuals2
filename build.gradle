@@ -41,6 +41,7 @@ fabricApi {
 repositories {
     mavenCentral()
     maven { url 'https://jitpack.io' }
+    maven { url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
 }
 
 // JitPack publishes the v1.0.5 tag as the root artifact (the README's
@@ -88,6 +89,11 @@ dependencies {
     // Minecraft ships JNA at runtime; it is only needed to compile the WinRT
     // availability probe and must not be bundled into the mod.
     compileOnly "net.java.dev.jna:jna-platform:5.15.0"
+
+    // GeckoLib for CS2 knife models
+    modImplementation "software.bernie.geckolib:geckolib-fabric-1.21.4:4.8.5"
+    include "software.bernie.geckolib:geckolib-fabric-1.21.4:4.8.5"
+
     testImplementation platform("org.junit:junit-bom:5.11.4")
     testImplementation "org.junit.jupiter:junit-jupiter"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
