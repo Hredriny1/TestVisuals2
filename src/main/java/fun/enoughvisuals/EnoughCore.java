@@ -161,7 +161,7 @@ public final class EnoughCore {
                 new ItemScroller(),
                 new FTHelper(),
                 new Zoom(),
-                new CustomKnife(),
+                // TODO: CustomKnife — postponed. Reimplement later with CS2-Viewmodel style positioning/motion.
                 new ItemSwap(),
                 new HitColor(),
                 new LowArmorNotify(),
