@@ -49,7 +49,7 @@ public final class MainMenuButton {
         int base = active ? ACTIVE : NORMAL;
         int hoverColor = active ? RenderUtil.lighten(ACTIVE, 0.08f) : HOVER;
         int bg = RenderUtil.withAlpha(RenderUtil.lerpColor(base, hoverColor, hoverValue), alpha * (active ? 0.98f : 0.92f));
-        float radius = 6.0f * scale;
+        float radius = 7.5f * scale;
         float grow = 1.0f + hoverValue * 0.025f;
         float rise = MainMenuAnimation.rise(appear, MainMenuAnimation.ITEM_RISE, scale);
 
@@ -61,12 +61,12 @@ public final class MainMenuButton {
 
         RenderUtil.drawRoundedRect(ctx, x, y, width, height, radius, bg);
 
-        float textSize = 5.8f * scale;
+        float textSize = 7.4f * scale;
         float textY = y + (height - CustomFontRenderer.getTextHeight(textSize, FontWeight.SEMIBOLD)) * 0.5f - 0.2f * scale;
         CustomFontRenderer.drawText(ctx, label, x + 7.6f * scale, textY, textSize,
                 RenderUtil.withAlpha(TEXT, alpha), FontWeight.SEMIBOLD);
 
-        float iconSize = 8.0f * scale;
+        float iconSize = 10.2f * scale;
         float iconY = y + (height - CustomFontRenderer.getTextHeight(iconSize, FontWeight.MENU)) * 0.5f - 0.4f * scale;
         CustomFontRenderer.drawRightText(ctx, icon, x + width - 7.2f * scale, iconY, iconSize,
                 RenderUtil.withAlpha(TEXT, alpha), FontWeight.MENU);
