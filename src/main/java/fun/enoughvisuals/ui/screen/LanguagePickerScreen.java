@@ -175,7 +175,7 @@ public final class LanguagePickerScreen extends Screen {
 
     private void renderSectionLabel(DrawContext context, String label, String icon,
                                     float x, float y, float scale, float alpha) {
-        float size = 6.4f * scale;
+        float size = 7.6f * scale;
         String trimmed = CustomFontRenderer.trimToWidth(label, 112f * scale, size, FontWeight.SEMIBOLD);
         CustomFontRenderer.drawText(context, trimmed, x, y, size,
                 RenderUtil.withAlpha(MUTED, alpha * 0.62f), FontWeight.SEMIBOLD);
@@ -251,7 +251,7 @@ public final class LanguagePickerScreen extends Screen {
         RenderUtil.drawRoundedRect(context, x, y, width, height, 5f * scale,
                 RenderUtil.withAlpha(RenderUtil.lerpColor(base, hoverColor, hover),
                         alpha * (active ? 0.98f : 0.92f)));
-        float size = 5.8f * scale;
+        float size = 6.8f * scale;
         float textY = y + (height - CustomFontRenderer.getTextHeight(size, FontWeight.SEMIBOLD)) * 0.5f;
         CustomFontRenderer.drawText(context, label, x + 4.5f * scale, textY, size,
                 RenderUtil.withAlpha(TEXT, alpha), FontWeight.SEMIBOLD);
