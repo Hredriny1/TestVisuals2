@@ -40,7 +40,7 @@ jobs:
             echo "version=$version"
             echo "minecraft=$minecraft"
             echo "tag=$tag"
-            echo "asset=EnoughVisuals-$version-$minecraft-fabric.jar"
+            echo "asset=CustomVisuals-$version-$minecraft-fabric.jar"
           } >> "$GITHUB_OUTPUT"
 
       - name: Build
@@ -50,7 +50,7 @@ jobs:
 
       - name: Collect artifact
         run: |
-          jar="build/libs/enoughvisuals-${{ steps.meta.outputs.version }}.jar"
+          jar="build/libs/CustomVisuals-${{ steps.meta.outputs.version }}.jar"
           test -f "$jar" || { echo "Missing $jar"; ls build/libs; exit 1; }
           cp "$jar" "${{ steps.meta.outputs.asset }}"
 
@@ -60,7 +60,7 @@ jobs:
             on { print }
           ' > notes.md
 
-          [ -s notes.md ] || echo "EnoughVisuals ${{ steps.meta.outputs.version }}" > notes.md
+          [ -s notes.md ] || echo "CustomVisuals ${{ steps.meta.outputs.version }}" > notes.md
           {
             echo
             echo "**Minecraft ${{ steps.meta.outputs.minecraft }} · Fabric Loader 0.18.4+ · Fabric API**"
@@ -76,7 +76,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${{ steps.meta.outputs.tag }}"
-          title="EnoughVisuals ${{ steps.meta.outputs.version }} — Minecraft ${{ steps.meta.outputs.minecraft }} (Fabric)"
+          title="CustomVisuals ${{ steps.meta.outputs.version }} — Minecraft ${{ steps.meta.outputs.minecraft }} (Fabric)"
           asset="${{ steps.meta.outputs.asset }}"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "$asset" --clobber
