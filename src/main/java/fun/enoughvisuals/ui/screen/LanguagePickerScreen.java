@@ -123,7 +123,7 @@ public final class LanguagePickerScreen extends Screen {
 
         String title = ClientLanguage.text("ui.language.title", "Языки");
         CustomFontRenderer.drawCenteredText(context, title, virtualWidth * 0.5f,
-                layout.y - 19.5f * layout.scale, 10.5f * layout.scale,
+                layout.y - 19.5f * layout.scale, 12.0f * layout.scale,
                 RenderUtil.withAlpha(TEXT, alpha), FontWeight.BOLD);
 
         renderSectionLabel(context,
@@ -175,7 +175,7 @@ public final class LanguagePickerScreen extends Screen {
 
     private void renderSectionLabel(DrawContext context, String label, String icon,
                                     float x, float y, float scale, float alpha) {
-        float size = 5.2f * scale;
+        float size = 6.4f * scale;
         String trimmed = CustomFontRenderer.trimToWidth(label, 112f * scale, size, FontWeight.SEMIBOLD);
         CustomFontRenderer.drawText(context, trimmed, x, y, size,
                 RenderUtil.withAlpha(MUTED, alpha * 0.62f), FontWeight.SEMIBOLD);
@@ -251,7 +251,7 @@ public final class LanguagePickerScreen extends Screen {
         RenderUtil.drawRoundedRect(context, x, y, width, height, 5f * scale,
                 RenderUtil.withAlpha(RenderUtil.lerpColor(base, hoverColor, hover),
                         alpha * (active ? 0.98f : 0.92f)));
-        float size = 4.75f * scale;
+        float size = 5.8f * scale;
         float textY = y + (height - CustomFontRenderer.getTextHeight(size, FontWeight.SEMIBOLD)) * 0.5f;
         CustomFontRenderer.drawText(context, label, x + 4.5f * scale, textY, size,
                 RenderUtil.withAlpha(TEXT, alpha), FontWeight.SEMIBOLD);
@@ -418,8 +418,8 @@ public final class LanguagePickerScreen extends Screen {
 
     private Layout layout() {
         float scale = layoutScale();
-        float w = Math.min(314.5f * scale, virtualWidth - 24f * scale);
-        float h = Math.min(220f * scale, virtualHeight - 66f * scale);
+        float w = Math.min(360.0f * scale, virtualWidth - 20f * scale);
+        float h = Math.min(250f * scale, virtualHeight - 50f * scale);
         float x = virtualWidth * 0.5f - w * 0.5f;
         float y = virtualHeight * 0.5f - h * 0.5f;
         float listX = x + 12f * scale;
@@ -427,10 +427,10 @@ public final class LanguagePickerScreen extends Screen {
         float gap = 5f * scale;
         float listW = w - 28f * scale;
         float cardW = (listW - gap * (COLUMNS - 1)) / COLUMNS;
-        float cardH = 28f * scale;
+        float cardH = 34f * scale;
         float listH = Math.max(cardH, h - 58f * scale);
         float buttonY = y + h - 20f * scale;
-        float buttonH = 14f * scale;
+        float buttonH = 18f * scale;
         float autoX = x + 12f * scale;
         float autoW = 75f * scale;
         float closeX = autoX + 80.5f * scale;
