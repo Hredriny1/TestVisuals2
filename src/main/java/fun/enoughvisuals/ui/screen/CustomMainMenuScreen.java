@@ -52,7 +52,7 @@ public final class CustomMainMenuScreen extends Screen {
     private float virtualHeight;
 
     public CustomMainMenuScreen() {
-        super(Text.literal("Enough Visuals"));
+        super(Text.literal("Custom Visuals"));
     }
 
     @Override
@@ -328,7 +328,7 @@ public final class CustomMainMenuScreen extends Screen {
                 RenderUtil.withAlpha(WHITE, alpha),
                 FontWeight.BOLD);
         CustomFontRenderer.drawCenteredText(ctx,
-                "Enough Visuals!",
+                "Custom Visuals!",
                 centerX,
                 centerY - 55.5f * scale + CustomFontRenderer.getTextHeight(titleSize, FontWeight.BOLD) + lineGap,
                 titleSize,
