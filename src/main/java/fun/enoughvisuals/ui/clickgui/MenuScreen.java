@@ -289,7 +289,7 @@ public class MenuScreen extends Screen {
         scale = Math.max(0.50f, Math.min(requested, fit));
         windowW = DESIGN_W * scale;
         windowH = DESIGN_H * scale;
-        windowX = (virtualW - windowW) * 0.5f;
+        windowX = Math.max(20f, (virtualW - windowW) * 0.5f - 160f);
         windowY = (virtualH - windowH) * 0.5f;
     }
 
@@ -477,6 +477,10 @@ public class MenuScreen extends Screen {
                 6f * scale, RenderUtil.withAlpha(TEXT_DIM, 0.94f * alpha * brandIntro), FontWeight.REGULAR);
 
         float categoryY = windowY + NAV_CATEGORY_Y * scale;
+        // Signature text above Visuals
+        CustomFontRenderer.drawText(context, "<3 kisele4ek", windowX + 18f * scale,
+                categoryY - 16f * scale, 6.8f * scale,
+                RenderUtil.withAlpha(ACCENT_LIGHT, 0.92f * alpha), FontWeight.SEMIBOLD);
         float rowH = NAV_ROW_H * scale;
         float indicatorRowH = activeTool == null ? rowH : NAV_TOOL_ROW_H * scale;
         float indicatorY = windowY + navIndicator * scale;
