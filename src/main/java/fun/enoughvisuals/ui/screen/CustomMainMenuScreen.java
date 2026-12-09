@@ -32,13 +32,9 @@ import java.util.List;
 public final class CustomMainMenuScreen extends Screen {
     private static final int WHITE = 0xFFFFFFFF;
     private static final int SUBTITLE = 0xFFB195E1;
-    private static final String DISCORD_URL = "https://dsc.gg/enoughvisuals";
-    private static final String TELEGRAM_URL = "https://t.me/enoughvisuals";
 
     private final MainMenuAnimation animation = new MainMenuAnimation();
     private final AnimatedFloat pickerHover = new AnimatedFloat(0f, 240L, Easing.OUT_QUART);
-    private final AnimatedFloat discordHover = new AnimatedFloat(0f, 180L, Easing.OUT_QUART);
-    private final AnimatedFloat telegramHover = new AnimatedFloat(0f, 180L, Easing.OUT_QUART);
     private final AnimatedFloat languageHover = new AnimatedFloat(0f, 180L, Easing.OUT_QUART);
     private final List<MainMenuButton> buttons = new ArrayList<>();
     private Identifier filteredBackground;
@@ -141,28 +137,9 @@ public final class CustomMainMenuScreen extends Screen {
             buttons.get(i).render(ctx, scale, buttonAlpha, appear);
         }
         renderBackgroundPickerButton(ctx, virtualMouseX, virtualMouseY, scale, 1f);
-        renderSocialButtons(ctx, virtualMouseX, virtualMouseY - yOffset, scale, 1f);
         ctx.getMatrices().pop();
     }
 
-    private void renderSocialButtons(DrawContext ctx, float mouseX, float mouseY, float scale, float alpha) {
-        float size = 18f * scale;
-        float gap = 4f * scale;
-        float x = virtualWidth * 0.5f - (size * 3f + gap * 2f) * 0.5f;
-        float fullH = 26.0f * scale;
-        float rowY = virtualHeight * 0.5f - 4f * scale
-                + (fullH + 4f * scale) * 3f + 1f * scale;
-        float y = rowY + fullH + 7f * scale;
-        float discord = itemProgress(5);
-        float telegram = itemProgress(6);
-        float language = itemProgress(7);
-        renderSocialButton(ctx, SolarIcons.DISCORD, x, y + rise(discord, scale), size,
-                mouseX, mouseY, alpha * discord, discordHover, 10.2f);
-        renderSocialButton(ctx, SolarIcons.TELEGRAM, x + size + gap, y + rise(telegram, scale), size,
-                mouseX, mouseY, alpha * telegram, telegramHover, 10.4f);
-        renderLanguageButton(ctx, x + (size + gap) * 2f, y + rise(language, scale), size,
-                mouseX, mouseY, alpha * language);
-    }
 
     /** Element progress, or fully shown while a picker draws the menu as its backdrop. */
     private float itemProgress(int index) {
@@ -197,30 +174,6 @@ public final class CustomMainMenuScreen extends Screen {
         ctx.getMatrices().pop();
     }
 
-    private void renderSocialButton(DrawContext ctx, String icon, float x, float y, float size,
-                                    float mouseX, float mouseY, float alpha, AnimatedFloat hoverAnimation,
-                                    float iconSize) {
-        boolean hover = mouseX >= x && mouseX <= x + size && mouseY >= y && mouseY <= y + size;
-        hoverAnimation.setTarget(hover ? 1f : 0f);
-        float hoverValue = hoverAnimation.value();
-        float grow = 1f + hoverValue * 0.055f;
-
-        ctx.getMatrices().push();
-        ctx.getMatrices().translate(x + size * 0.5f, y + size * 0.5f, 0f);
-        ctx.getMatrices().scale(grow, grow, 1f);
-        ctx.getMatrices().translate(-(x + size * 0.5f), -(y + size * 0.5f), 0f);
-        float previousExponent = RenderUtil.pushSquircleExponent(2f);
-        try {
-            RenderUtil.drawRoundedRect(ctx, x, y, size, size, size * 0.5f,
-                    RenderUtil.withAlpha(RenderUtil.lerpColor(0xFF151519, 0xFF252632, hoverValue), alpha * 0.94f));
-        } finally {
-            RenderUtil.restoreSquircleExponent(previousExponent);
-        }
-        float iconY = y + (size - CustomFontRenderer.getTextHeight(iconSize, FontWeight.SOLAR_ICONS)) * 0.5f;
-        CustomFontRenderer.drawCenteredText(ctx, icon, x + size * 0.5f, iconY, iconSize,
-                RenderUtil.withAlpha(WHITE, alpha * (0.78f + hoverValue * 0.22f)), FontWeight.SOLAR_ICONS);
-        ctx.getMatrices().pop();
-    }
 
     private void renderBackgroundPickerButton(DrawContext ctx, float mouseX, float mouseY, float scale, float alpha) {
         String label = ClientLanguage.text("ui.main_menu.choose_background", "Выбрать фон");
@@ -291,7 +244,6 @@ public final class CustomMainMenuScreen extends Screen {
             button.render(ctx, scale, 1f, 1f);
         }
         renderBackgroundPickerButton(ctx, -10000f, -10000f, scale, 1f);
-        renderSocialButtons(ctx, -10000f, -10000f, scale, 1f);
         ctx.getMatrices().pop();
     }
 
@@ -499,30 +451,6 @@ public final class CustomMainMenuScreen extends Screen {
                 EnoughSoundPlayer.playScroll();
                 client.setScreen(new BackgroundPickerScreen(this));
                 return true;
-            }
-            float socialSize = 18f * scale;
-            float socialGap = 4f * scale;
-            float socialX = virtualWidth * 0.5f - (socialSize * 3f + socialGap * 2f) * 0.5f;
-            float fullH = 26.0f * scale;
-            float rowY = virtualHeight * 0.5f - 4f * scale
-                    + (fullH + 4f * scale) * 3f + 1f * scale;
-            float socialY = rowY + fullH + 7f * scale + yOffset;
-            if (virtualMouseY >= socialY && virtualMouseY <= socialY + socialSize) {
-                if (virtualMouseX >= socialX && virtualMouseX <= socialX + socialSize) {
-                    openUrl(DISCORD_URL);
-                    return true;
-                }
-                float telegramX = socialX + socialSize + socialGap;
-                if (virtualMouseX >= telegramX && virtualMouseX <= telegramX + socialSize) {
-                    openUrl(TELEGRAM_URL);
-                    return true;
-                }
-                float languageX = socialX + (socialSize + socialGap) * 2f;
-                if (virtualMouseX >= languageX && virtualMouseX <= languageX + socialSize) {
-                    EnoughSoundPlayer.playScroll();
-                    client.setScreen(new LanguagePickerScreen(this));
-                    return true;
-                }
             }
             for (MainMenuButton menuButton : buttons) {
                 if (menuButton.click(virtualMouseX, virtualMouseY - yOffset)) {
