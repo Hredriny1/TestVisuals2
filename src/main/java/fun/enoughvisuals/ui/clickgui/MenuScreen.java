@@ -473,14 +473,15 @@ public class MenuScreen extends Screen {
                 RenderUtil.withAlpha(ACCENT_LIGHT, alpha * brandIntro), FontWeight.LOGO);
         CustomFontRenderer.drawText(context, Info.DISPLAY_NAME, windowX + 38f * scale, windowY + 12.7f * scale,
                 8.5f * scale, RenderUtil.withAlpha(TEXT_WHITE, alpha * brandIntro), FontWeight.SEMIBOLD);
-        CustomFontRenderer.drawText(context, Info.VERSION, windowX + 38f * scale, windowY + 24.9f * scale,
+        String sig = "<3 kisele4ek";
+        float sigSize = 6f * scale;
+        CustomFontRenderer.drawText(context, sig, windowX + 38f * scale, windowY + 24.9f * scale,
+                sigSize, RenderUtil.withAlpha(TEXT_DIM, 0.94f * alpha * brandIntro), FontWeight.REGULAR);
+        float versionX = windowX + 38f * scale + CustomFontRenderer.getTextWidth(sig, sigSize, FontWeight.REGULAR) + 5f * scale;
+        CustomFontRenderer.drawText(context, Info.VERSION, versionX, windowY + 24.9f * scale,
                 6f * scale, RenderUtil.withAlpha(TEXT_DIM, 0.94f * alpha * brandIntro), FontWeight.REGULAR);
 
         float categoryY = windowY + NAV_CATEGORY_Y * scale;
-        // Signature text above Visuals
-        CustomFontRenderer.drawText(context, "<3 kisele4ek", windowX + 18f * scale,
-                categoryY - 16f * scale, 6.8f * scale,
-                RenderUtil.withAlpha(ACCENT_LIGHT, 0.92f * alpha), FontWeight.SEMIBOLD);
         float rowH = NAV_ROW_H * scale;
         float indicatorRowH = activeTool == null ? rowH : NAV_TOOL_ROW_H * scale;
         float indicatorY = windowY + navIndicator * scale;
