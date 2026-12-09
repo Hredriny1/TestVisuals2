@@ -289,7 +289,7 @@ public class MenuScreen extends Screen {
         scale = Math.max(0.50f, Math.min(requested, fit));
         windowW = DESIGN_W * scale;
         windowH = DESIGN_H * scale;
-        windowX = Math.max(20f, (virtualW - windowW) * 0.5f - 160f);
+        windowX = (virtualW - windowW) * 0.5f;
         windowY = (virtualH - windowH) * 0.5f;
     }
 
