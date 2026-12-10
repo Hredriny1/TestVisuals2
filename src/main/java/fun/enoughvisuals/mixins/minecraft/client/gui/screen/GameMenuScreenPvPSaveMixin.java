@@ -9,6 +9,8 @@ import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.TextWidget;
+import net.minecraft.text.TranslatableTextContent;
+import net.minecraft.util.Util;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 import org.spongepowered.asm.mixin.injection.At;
@@ -62,4 +64,22 @@ public abstract class GameMenuScreenPvPSaveMixin {
         }
         ci.cancel();
     }
+
+    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+    private void enough$bugReportLink(double mouseX, double mouseY, int button, CallbackInfo ci) {
+        if (button != 0) return;
+        Screen screen = (Screen) (Object) this;
+        for (Element element : screen.children()) {
+            if (!(element instanceof ClickableWidget widget)) continue;
+            if (!(widget.getMessage().getContent() instanceof TranslatableTextContent content)) continue;
+            if ("menu.reportBugs".equals(content.getKey())) {
+                if (widget.isMouseOver(mouseX, mouseY)) {
+                    Util.getOperatingSystem().open(java.net.URI.create("https://временноНЕдоступно"));
+                    ci.cancel();
+                    return;
+                }
+            }
+        }
+    }
+
 }
