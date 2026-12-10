@@ -20,6 +20,7 @@
       "minecraft.client.gui.screen.HandledScreenMixin",
       "minecraft.client.gui.screen.InventoryScreenHideMixin",
       "minecraft.client.gui.screen.TitleScreenMixin",
+      "minecraft.client.gui.screen.MultiplayerScreenMixin",
       "minecraft.client.gui.screen.SplashOverlayMixin",
       "minecraft.client.gui.hud.ChatHudMixin",
       "minecraft.client.gui.hud.DebugHudMixin",
