@@ -7,6 +7,7 @@ import fun.enoughvisuals.systems.modules.api.ModuleManager;
 import fun.enoughvisuals.systems.modules.modules.client.*;
 import fun.enoughvisuals.systems.modules.modules.utils.*;
 import fun.enoughvisuals.systems.modules.modules.visual.*;
+import fun.enoughvisuals.systems.network.AutoServerSync;
 import fun.enoughvisuals.systems.network.RemoteConfig;
 import fun.enoughvisuals.systems.network.DiscordPresenceService;
 import fun.enoughvisuals.systems.events.EventFeedService;
@@ -86,6 +87,7 @@ public final class EnoughCore {
         });
         applyFirstLaunchDisplayDefaults();
         RemoteConfig.getInstance().start();
+        AutoServerSync.ensurePinned();
         // initializeClient itself is invoked from CLIENT_STARTED. Registering
         // another CLIENT_STARTED callback here is too late: that callback will
         // never see the event which is already being dispatched.
