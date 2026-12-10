@@ -180,15 +180,6 @@ public final class EnoughCore {
                 new ShulkerPreview(),
                 new TotemTracker()
         );
-        // Ensure Globals is enabled on first launch
-        if (Globals.INSTANCE != null && !Globals.INSTANCE.isEnabled()) {
-            Path marker = MinecraftClient.getInstance().runDirectory.toPath()
-                    .resolve("enoughvisuals").resolve("display-defaults-v1.done");
-            if (!java.nio.file.Files.exists(marker)) {
-                Globals.INSTANCE.enableSilent();
-            }
-        }
-
 
         manager.init();
 
@@ -292,6 +283,17 @@ public final class EnoughCore {
         configSystem.initialize();
 
         boolean loaded = configSystem.loadLastOrDefault();
+
+        // Enable Globals on first launch (separate marker)
+        try {
+            Path globalsMarker = MinecraftClient.getInstance().runDirectory.toPath()
+                    .resolve("enoughvisuals").resolve("globals-auto-enabled.done");
+            if (!java.nio.file.Files.exists(globalsMarker) && Globals.INSTANCE != null) {
+                if (!Globals.INSTANCE.isEnabled()) Globals.INSTANCE.enableSilent();
+                java.nio.file.Files.createDirectories(globalsMarker.getParent());
+                java.nio.file.Files.writeString(globalsMarker, "enabled\n");
+            }
+        } catch (Exception ignored) {}
 
         if (!loaded) {
 
