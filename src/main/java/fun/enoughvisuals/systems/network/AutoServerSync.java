@@ -29,7 +29,17 @@ import java.util.Set;
 public final class AutoServerSync {
     private static final Logger LOGGER = LoggerFactory.getLogger("EnoughVisuals/AutoServers");
     public static volatile boolean isSyncing;
+    private static final String PINNED_NAME = "HypeMC";
+    private static final String PINNED_ADDRESS = "mc.hypemc.pro";
     private static Set<String> managedAddresses;
+
+
+    /** Ensures the pinned HypeMC server is present at the top of the list. */
+    public static void ensurePinned() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null) return;
+        client.execute(() -> applyOnClientThread(client, List.of()));
+    }
 
     private AutoServerSync() {
     }
@@ -47,6 +57,18 @@ public final class AutoServerSync {
             Set<String> managed = managed(client);
             ServerList list = new ServerList(client);
             list.loadFile();
+
+            // Always pin HypeMC at the top
+            ServerInfo pinned = list.get(PINNED_ADDRESS);
+            if (pinned == null) {
+                pinned = new ServerInfo(PINNED_NAME, PINNED_ADDRESS, ServerInfo.ServerType.OTHER);
+                list.add(pinned, false);
+                managed.add(key(PINNED_ADDRESS));
+            }
+            int pinnedIndex = indexOf(list, pinned);
+            if (pinnedIndex > 0) {
+                list.swapEntries(pinnedIndex, 0);
+            }
 
             Set<String> targetAddresses = new LinkedHashSet<>();
             for (RemoteConfig.AutoServer server : servers) {
