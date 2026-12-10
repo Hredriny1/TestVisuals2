@@ -122,7 +122,7 @@
   "modules.streamer_mode.name": "Streamer Mode",
   "modules.streamer_mode.description": "Скрывает инфу",
   "modules.chat_helper.name": "Chat Helper",
-  "modules.chat_helper.description": "Че та там одинаковые сообщения в чате",
+  "modules.chat_helper.description": "Объединяет повторяющиеся сообщения в чате",
   "modules.fast_search.name": "Fast Search",
   "modules.fast_search.description": "Ищет предмет из руки на ауке",
   "modules.macros.name": "Macros",
