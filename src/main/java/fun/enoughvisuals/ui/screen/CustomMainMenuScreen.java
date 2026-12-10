@@ -35,6 +35,7 @@ public final class CustomMainMenuScreen extends Screen {
 
     private final MainMenuAnimation animation = new MainMenuAnimation();
     private final AnimatedFloat pickerHover = new AnimatedFloat(0f, 240L, Easing.OUT_QUART);
+    private final AnimatedFloat languageHover = new AnimatedFloat(0f, 180L, Easing.OUT_QUART);
     private final List<MainMenuButton> buttons = new ArrayList<>();
     private Identifier filteredBackground;
     private boolean pendingAnimationRestart;
@@ -136,7 +137,19 @@ public final class CustomMainMenuScreen extends Screen {
             buttons.get(i).render(ctx, scale, buttonAlpha, appear);
         }
         renderBackgroundPickerButton(ctx, virtualMouseX, virtualMouseY, scale, 1f);
+        renderLanguageButtonCentered(ctx, virtualMouseX, virtualMouseY - yOffset, scale, 1f);
         ctx.getMatrices().pop();
+    }
+
+    private void renderLanguageButtonCentered(DrawContext ctx, float mouseX, float mouseY, float scale, float alpha) {
+        float size = 20f * scale;
+        float x = virtualWidth * 0.5f - size * 0.5f;
+        float fullH = 26.0f * scale;
+        float rowY = virtualHeight * 0.5f - 4f * scale + (fullH + 5f * scale) * 3f + 1f * scale;
+        float y = rowY + fullH + 10f * scale;
+        float appear = itemProgress(7);
+        renderLanguageButton(ctx, x, y + MainMenuAnimation.rise(appear, MainMenuAnimation.ITEM_RISE, scale), size,
+                mouseX, mouseY, alpha * appear);
     }
 
 
@@ -149,6 +162,29 @@ public final class CustomMainMenuScreen extends Screen {
         return MainMenuAnimation.rise(progress, MainMenuAnimation.ITEM_RISE, scale);
     }
 
+    private void renderLanguageButton(DrawContext ctx, float x, float y, float size,
+                                      float mouseX, float mouseY, float alpha) {
+        boolean hover = mouseX >= x && mouseX <= x + size && mouseY >= y && mouseY <= y + size;
+        languageHover.setTarget(hover ? 1f : 0f);
+        float hoverValue = languageHover.value();
+        float grow = 1f + hoverValue * 0.055f;
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(x + size * 0.5f, y + size * 0.5f, 0f);
+        ctx.getMatrices().scale(grow, grow, 1f);
+        ctx.getMatrices().translate(-(x + size * 0.5f), -(y + size * 0.5f), 0f);
+        float previousExponent = RenderUtil.pushSquircleExponent(2f);
+        try {
+            RenderUtil.drawRoundedRect(ctx, x, y, size, size, size * 0.5f,
+                    RenderUtil.withAlpha(RenderUtil.lerpColor(0xFF151519, 0xFF252632, hoverValue), alpha * 0.94f));
+        } finally {
+            RenderUtil.restoreSquircleExponent(previousExponent);
+        }
+        float iconSize = size * 0.56f;
+        float iconY = y + (size - CustomFontRenderer.getTextHeight(iconSize, FontWeight.SOLAR_ICONS)) * 0.5f + size * 0.04f;
+        CustomFontRenderer.drawCenteredText(ctx, SolarIcons.LANGUAGE, x + size * 0.5f, iconY, iconSize,
+                RenderUtil.withAlpha(WHITE, alpha * (0.78f + hoverValue * 0.22f)), FontWeight.SOLAR_ICONS);
+        ctx.getMatrices().pop();
+    }
 
 
     private void renderBackgroundPickerButton(DrawContext ctx, float mouseX, float mouseY, float scale, float alpha) {
@@ -426,6 +462,18 @@ public final class CustomMainMenuScreen extends Screen {
                     && virtualMouseY >= pickerY && virtualMouseY <= pickerY + pickerH) {
                 EnoughSoundPlayer.playScroll();
                 client.setScreen(new BackgroundPickerScreen(this));
+                return true;
+            }
+            // Language button
+            float langSize = 20f * scale;
+            float langX = virtualWidth * 0.5f - langSize * 0.5f;
+            float langFullH = 26.0f * scale;
+            float langRowY = virtualHeight * 0.5f - 4f * scale + (langFullH + 5f * scale) * 3f + 1f * scale;
+            float langY = langRowY + langFullH + 10f * scale + yOffset;
+            if (virtualMouseX >= langX && virtualMouseX <= langX + langSize
+                    && virtualMouseY >= langY && virtualMouseY <= langY + langSize) {
+                EnoughSoundPlayer.playScroll();
+                client.setScreen(new LanguagePickerScreen(this));
                 return true;
             }
             for (MainMenuButton menuButton : buttons) {
