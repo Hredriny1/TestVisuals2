@@ -429,12 +429,12 @@ public final class LanguagePickerScreen extends Screen {
         float cardW = (listW - gap * (COLUMNS - 1)) / COLUMNS;
         float cardH = 44f * scale;
         float listH = Math.max(cardH, h - 58f * scale);
-        float buttonY = y + h - 20f * scale;
-        float buttonH = 22f * scale;
+        float buttonY = y + h - 28f * scale;
+        float buttonH = 24f * scale;
         float autoX = x + 12f * scale;
-        float autoW = 95f * scale;
-        float closeX = autoX + 80.5f * scale;
-        float closeW = 58f * scale;
+        float autoW = 100f * scale;
+        float closeX = autoX + autoW + 8f * scale;
+        float closeW = 70f * scale;
         return new Layout(x, y, w, h, listX, listY, listW, listH,
                 cardW, cardH, gap, autoX, autoW, closeX, closeW, buttonY, buttonH, scale);
     }
