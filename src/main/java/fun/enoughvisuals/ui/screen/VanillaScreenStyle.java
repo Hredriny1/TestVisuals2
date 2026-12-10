@@ -79,7 +79,7 @@ public final class VanillaScreenStyle {
                 RenderUtil.withAlpha(RenderUtil.lerpColor(BUTTON, BUTTON_HOVER, hover), opacity * 0.92f));
 
         Icon icon = iconFor(widget.getMessage());
-        float textSize = 9.2f;
+        float textSize = 6.45f;
         float maxTextWidth = width - (icon == null ? 13f : 31f);
         String label = CustomFontRenderer.trimToWidth(widget.getMessage().getString(), maxTextWidth,
                 textSize, FontWeight.SEMIBOLD);
@@ -89,7 +89,7 @@ public final class VanillaScreenStyle {
                 RenderUtil.withAlpha(widget.active ? TEXT : TEXT_DISABLED, opacity), FontWeight.SEMIBOLD);
 
         if (icon != null) {
-            float iconSize = icon.weight == FontWeight.MENU ? 11.5f : 12f;
+            float iconSize = icon.weight == FontWeight.MENU ? 8.6f : 9f;
             float iconY = y + (height - CustomFontRenderer.getTextHeight(iconSize, icon.weight)) * 0.5f - 0.25f;
             CustomFontRenderer.drawCenteredText(context, icon.glyph, x + 10f, iconY, iconSize,
                     RenderUtil.withAlpha(RenderUtil.lerpColor(0xFFB9B3C7, TEXT, hover), opacity), icon.weight);
