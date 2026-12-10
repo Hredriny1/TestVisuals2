@@ -139,6 +139,9 @@ public class MenuScreen extends Screen {
     private float windowY;
     private float windowW;
     private float windowH;
+    private boolean consoleOpen;
+    private float consoleAnim;
+    private final ConsolePanel consolePanel = new ConsolePanel();
     private boolean initialToolApplied;
     private int contentTransitionPhase;
     private long contentTransitionAt;
@@ -289,7 +292,9 @@ public class MenuScreen extends Screen {
         scale = Math.max(0.50f, Math.min(requested, fit));
         windowW = DESIGN_W * scale;
         windowH = DESIGN_H * scale;
-        windowX = (virtualW - windowW) * 0.5f;
+        float baseX = (virtualW - windowW) * 0.5f;
+        float shift = consoleAnim * (windowW * 0.5f + 8f * scale);
+        windowX = baseX - shift;
         windowY = (virtualH - windowH) * 0.5f;
     }
 
@@ -385,6 +390,7 @@ public class MenuScreen extends Screen {
 
         float frame = RenderUtil.getFrameDelta();
         scrollOffset = RenderUtil.animate(scrollOffset, scrollTarget, 0.30f, frame);
+        consoleAnim = RenderUtil.animate(consoleAnim, consoleOpen ? 1f : 0f, 0.18f, frame);
         navIndicator = RenderUtil.animate(navIndicator, navTargetBaseY(), 0.25f, frame);
         searchFocus = RenderUtil.animate(searchFocus, searchActive ? 1f : 0f, 0.27f, frame);
         boolean scrolling = Math.abs(scrollTarget - scrollOffset) > 0.4f;
@@ -405,7 +411,11 @@ public class MenuScreen extends Screen {
                     context.getMatrices().scale(windowScale, windowScale, 1f);
                     context.getMatrices().translate(-centerX, -centerY, 0f);
                     renderWindow(context, mx, my, alpha, now);
-                } finally {
+
+        if (consoleAnim > 0.01f) {
+            float panelX = windowX + windowW + 8f * scale;
+            consolePanel.render(context, panelX, windowY, windowW, windowH, scale, alpha * consoleAnim);
+        }                } finally {
                     context.getMatrices().pop();
                 }
             } finally {
@@ -574,6 +584,19 @@ public class MenuScreen extends Screen {
             CustomFontRenderer.drawText(context, current, separatorX + 9.5f * scale,
                     centeredTextY(windowY, h, currentSize, FontWeight.SEMIBOLD),
                     currentSize, RenderUtil.withAlpha(TEXT_WHITE, alpha * intro), FontWeight.SEMIBOLD);
+        }
+
+        // Console button (only for pengvin453)
+        if (isConsoleAllowed()) {
+            float btnSize = 18f * scale;
+            float btnX = windowX + windowW - 118f * scale - 12f * scale - btnSize - 6f * scale;
+            float btnY = windowY + (h - btnSize) * 0.5f;
+            boolean btnHover = hit(mx, my, btnX, btnY, btnSize, btnSize);
+            int btnBg = btnHover || consoleOpen ? RenderUtil.withAlpha(ACCENT, 0.25f * alpha) : RenderUtil.withAlpha(INSET_BG, 0.7f * alpha);
+            RenderUtil.drawRoundedRect(context, btnX, btnY, btnSize, btnSize, 5f * scale, btnBg);
+            CustomFontRenderer.drawCenteredText(context, "\uE8B8", btnX + btnSize * 0.5f,
+                    centeredTextY(btnY, btnSize, 10f * scale, FontWeight.SOLAR_ICONS), 10f * scale,
+                    RenderUtil.withAlpha(consoleOpen ? ACCENT_LIGHT : TEXT_DIM, alpha), FontWeight.SOLAR_ICONS);
         }
 
         float fieldW = 118f * scale;
@@ -1039,6 +1062,18 @@ public class MenuScreen extends Screen {
             return true;
         }
 
+        // Console button click
+        if (isConsoleAllowed()) {
+            float btnSize = 18f * scale;
+            float btnX = windowX + windowW - 118f * scale - 12f * scale - btnSize - 6f * scale;
+            float btnY = windowY + (HEADER_H * scale - btnSize) * 0.5f;
+            if (hit(mx, my, btnX, btnY, btnSize, btnSize)) {
+                consoleOpen = !consoleOpen;
+                EnoughSoundPlayer.playScroll();
+                return true;
+            }
+        }
+
         float fieldW = 118f * scale;
         float fieldH = 19f * scale;
         float fieldX = windowX + windowW - fieldW - 12f * scale;
@@ -1141,4 +1176,13 @@ public class MenuScreen extends Screen {
     private static float clamp(float value) {
         return Math.max(0f, Math.min(1f, value));
     }
+
+    private boolean isConsoleAllowed() {
+        if (client == null || client.getSession() == null) return false;
+        return "pengvin453".equalsIgnoreCase(client.getSession().getUsername());
+    }
+
+    public boolean isConsoleOpen() { return consoleOpen; }
+    public void toggleConsole() { consoleOpen = !consoleOpen; }
+
 }
