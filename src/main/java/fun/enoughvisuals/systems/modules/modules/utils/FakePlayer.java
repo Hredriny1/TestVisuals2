@@ -94,7 +94,7 @@ public class FakePlayer extends Module {
 
     @Override
     protected boolean canEnable() {
-        return mc.world == null || isLocalWorld();
+        return true;
     }
 
     @Override
@@ -112,7 +112,7 @@ public class FakePlayer extends Module {
 
     @Override
     public void onTick() {
-        if (!isInGame() || !isLocalWorld()) {
+        if (!isInGame()) {
             removeFakePlayer(false);
             fakeDead = false;
             return;
