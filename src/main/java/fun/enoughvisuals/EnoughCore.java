@@ -180,6 +180,15 @@ public final class EnoughCore {
                 new ShulkerPreview(),
                 new TotemTracker()
         );
+        // Ensure Globals is enabled on first launch
+        if (Globals.INSTANCE != null && !Globals.INSTANCE.isEnabled()) {
+            Path marker = MinecraftClient.getInstance().runDirectory.toPath()
+                    .resolve("enoughvisuals").resolve("display-defaults-v1.done");
+            if (!java.nio.file.Files.exists(marker)) {
+                Globals.INSTANCE.enableSilent();
+            }
+        }
+
 
         manager.init();
 
