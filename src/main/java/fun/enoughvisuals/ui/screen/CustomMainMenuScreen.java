@@ -35,7 +35,6 @@ public final class CustomMainMenuScreen extends Screen {
 
     private final MainMenuAnimation animation = new MainMenuAnimation();
     private final AnimatedFloat pickerHover = new AnimatedFloat(0f, 240L, Easing.OUT_QUART);
-    private final AnimatedFloat languageHover = new AnimatedFloat(0f, 180L, Easing.OUT_QUART);
     private final List<MainMenuButton> buttons = new ArrayList<>();
     private Identifier filteredBackground;
     private boolean pendingAnimationRestart;
@@ -150,29 +149,6 @@ public final class CustomMainMenuScreen extends Screen {
         return MainMenuAnimation.rise(progress, MainMenuAnimation.ITEM_RISE, scale);
     }
 
-    private void renderLanguageButton(DrawContext ctx, float x, float y, float size,
-                                      float mouseX, float mouseY, float alpha) {
-        boolean hover = mouseX >= x && mouseX <= x + size && mouseY >= y && mouseY <= y + size;
-        languageHover.setTarget(hover ? 1f : 0f);
-        float hoverValue = languageHover.value();
-        float grow = 1f + hoverValue * 0.055f;
-        ctx.getMatrices().push();
-        ctx.getMatrices().translate(x + size * 0.5f, y + size * 0.5f, 0f);
-        ctx.getMatrices().scale(grow, grow, 1f);
-        ctx.getMatrices().translate(-(x + size * 0.5f), -(y + size * 0.5f), 0f);
-        float previousExponent = RenderUtil.pushSquircleExponent(2f);
-        try {
-            RenderUtil.drawRoundedRect(ctx, x, y, size, size, size * 0.5f,
-                    RenderUtil.withAlpha(RenderUtil.lerpColor(0xFF151519, 0xFF252632, hoverValue), alpha * 0.94f));
-        } finally {
-            RenderUtil.restoreSquircleExponent(previousExponent);
-        }
-        float iconSize = size * 0.56f;
-        float iconY = y + (size - CustomFontRenderer.getTextHeight(iconSize, FontWeight.SOLAR_ICONS)) * 0.5f + size * 0.04f;
-        CustomFontRenderer.drawCenteredText(ctx, SolarIcons.LANGUAGE, x + size * 0.5f, iconY, iconSize,
-                RenderUtil.withAlpha(WHITE, alpha * (0.78f + hoverValue * 0.22f)), FontWeight.SOLAR_ICONS);
-        ctx.getMatrices().pop();
-    }
 
 
     private void renderBackgroundPickerButton(DrawContext ctx, float mouseX, float mouseY, float scale, float alpha) {
