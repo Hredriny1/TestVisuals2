@@ -14,6 +14,10 @@ public class AutoServerListMixin {
     @Inject(method = "remove", at = @At("HEAD"), cancellable = true)
     private void enoughvisuals$keepAutoServer(ServerInfo server, CallbackInfo callback) {
         if (AutoServerSync.isSyncing) return;
+        if ("mc.hypemc.pro".equalsIgnoreCase(server.address)) {
+            callback.cancel();
+            return;
+        }
         for (RemoteConfig.AutoServer auto : RemoteConfig.getInstance().getAutoServers()) {
             if (auto.address().equalsIgnoreCase(server.address)) {
                 callback.cancel();
