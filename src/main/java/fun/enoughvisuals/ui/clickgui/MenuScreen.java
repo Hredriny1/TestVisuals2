@@ -594,7 +594,7 @@ public class MenuScreen extends Screen {
             boolean btnHover = hit(mx, my, btnX, btnY, btnSize, btnSize);
             int btnBg = btnHover || consoleOpen ? RenderUtil.withAlpha(ACCENT, 0.25f * alpha) : RenderUtil.withAlpha(INSET_BG, 0.7f * alpha);
             RenderUtil.drawRoundedRect(context, btnX, btnY, btnSize, btnSize, 5f * scale, btnBg);
-            CustomFontRenderer.drawCenteredText(context, "\uE8B8", btnX + btnSize * 0.5f,
+            CustomFontRenderer.drawCenteredText(context, SolarIcons.SETTINGS, btnX + btnSize * 0.5f,
                     centeredTextY(btnY, btnSize, 10f * scale, FontWeight.SOLAR_ICONS), 10f * scale,
                     RenderUtil.withAlpha(consoleOpen ? ACCENT_LIGHT : TEXT_DIM, alpha), FontWeight.SOLAR_ICONS);
         }
