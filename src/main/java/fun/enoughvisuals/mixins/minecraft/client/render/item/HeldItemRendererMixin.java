@@ -1,5 +1,7 @@
 package fun.enoughvisuals.mixins.minecraft.client.render.item;
 
+import fun.enoughvisuals.systems.modules.modules.visual.CustomKnife;
+import fun.enoughvisuals.systems.modules.modules.visual.CustomKnifeRenderer;
 import fun.enoughvisuals.systems.modules.modules.visual.SwingAnimation;
 import fun.enoughvisuals.systems.modules.modules.visual.ViewModel;
 import fun.enoughvisuals.utils.render.ShaderHandsRenderer;
@@ -42,6 +44,13 @@ public abstract class HeldItemRendererMixin {
     private void enough$onRenderFirstPersonItem(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
         boolean isMainHand = hand == Hand.MAIN_HAND;
         Arm arm = isMainHand ? player.getMainArm() : player.getMainArm().getOpposite();
+
+        CustomKnife knife = CustomKnife.INSTANCE;
+        if (knife != null && knife.shouldReplace(item)) {
+            ci.cancel();
+            CustomKnifeRenderer.render(matrices, vertexConsumers, light, tickDelta, swingProgress, arm);
+            return;
+        }
 
         SwingAnimation swing = SwingAnimation.INSTANCE;
         boolean useCustomSwing = swing != null
