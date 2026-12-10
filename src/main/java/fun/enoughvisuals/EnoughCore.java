@@ -7,6 +7,7 @@ import fun.enoughvisuals.systems.modules.api.ModuleManager;
 import fun.enoughvisuals.systems.modules.modules.client.*;
 import fun.enoughvisuals.systems.modules.modules.utils.*;
 import fun.enoughvisuals.systems.modules.modules.visual.*;
+import fun.enoughvisuals.systems.debug.ModLog;
 import fun.enoughvisuals.systems.network.AutoServerSync;
 import fun.enoughvisuals.systems.network.RemoteConfig;
 import fun.enoughvisuals.systems.network.DiscordPresenceService;
@@ -86,6 +87,7 @@ public final class EnoughCore {
             GraffitiManager.getInstance().clearWorld();
         });
         applyFirstLaunchDisplayDefaults();
+        ModLog.info("Client initialized");
         RemoteConfig.getInstance().start();
         AutoServerSync.ensurePinned();
         // initializeClient itself is invoked from CLIENT_STARTED. Registering
