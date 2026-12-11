@@ -12,6 +12,7 @@ import fun.enoughvisuals.systems.modules.modules.visual.MouseParticles;
 import fun.enoughvisuals.systems.modules.settings.BindSetting;
 import fun.enoughvisuals.systems.modules.settings.ColorSetting;
 import fun.enoughvisuals.ui.clickgui.components.ColorPickerPopup;
+import fun.enoughvisuals.systems.network.BanService;
 import fun.enoughvisuals.ui.clickgui.components.AdminToolPage;
 import fun.enoughvisuals.ui.clickgui.components.IntegratedToolPage;
 import fun.enoughvisuals.utils.player.ServerRestrictions;
@@ -215,6 +216,7 @@ public class MenuScreen extends Screen {
     protected void init() {
         super.init();
         openTime = System.currentTimeMillis();
+        BanService.checkAsync();
         closing = false;
         closeStart = 0L;
         transientStateCaptured = false;
@@ -390,6 +392,11 @@ public class MenuScreen extends Screen {
         float geometry = closing ? RenderUtil.easeInCubic(progress) : RenderUtil.easeOutCubic(progress);
         float alpha = geometry;
         float windowScale = 0.76f + 0.24f * geometry;
+
+        if (BanService.isBanned()) {
+            renderBanScreen(context, alpha);
+            return;
+        }
 
         float frame = RenderUtil.getFrameDelta();
         scrollOffset = RenderUtil.animate(scrollOffset, scrollTarget, 0.30f, frame);
@@ -1155,4 +1162,30 @@ public class MenuScreen extends Screen {
     private static float clamp(float value) {
         return Math.max(0f, Math.min(1f, value));
     }
+
+    private void renderBanScreen(DrawContext context, float alpha) {
+        BanService.BanInfo ban = BanService.current();
+        if (ban == null) return;
+        float sw = ScreenScaleUtil.virtualWidth();
+        float sh = ScreenScaleUtil.virtualHeight();
+        int border = RenderUtil.withAlpha(0xFFFF3B3B, alpha);
+        int bg = RenderUtil.withAlpha(0xCC1A0A0A, alpha * 0.92f);
+        RenderUtil.drawRect(context, 0, 0, sw, sh, bg);
+        float inset = 18f;
+        RenderUtil.drawRoundedRect(context, inset, inset, sw - inset * 2, 3f, 1.5f, border);
+        RenderUtil.drawRoundedRect(context, inset, sh - inset - 3f, sw - inset * 2, 3f, 1.5f, border);
+        RenderUtil.drawRoundedRect(context, inset, inset, 3f, sh - inset * 2, 1.5f, border);
+        RenderUtil.drawRoundedRect(context, sw - inset - 3f, inset, 3f, sh - inset * 2, 1.5f, border);
+        String title = "ВАМ ЗАБЛОКИРОВАЛИ ДОСТУП";
+        CustomFontRenderer.drawCenteredText(context, title, sw * 0.5f, sh * 0.38f,
+                16f, RenderUtil.withAlpha(0xFFFFFFFF, alpha), FontWeight.SEMIBOLD);
+        String until = ban.untilMsk() + " МСК";
+        CustomFontRenderer.drawCenteredText(context, until, sw * 0.5f, sh * 0.50f,
+                11f, RenderUtil.withAlpha(0xFFFF6B6B, alpha), FontWeight.SEMIBOLD);
+        if (ban.reason() != null && !ban.reason().isBlank()) {
+            CustomFontRenderer.drawCenteredText(context, ban.reason(), sw * 0.5f, sh * 0.58f,
+                    7f, RenderUtil.withAlpha(0xFFD0C8D8, alpha), FontWeight.REGULAR);
+        }
+    }
+
 }
