@@ -11,10 +11,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ServerList.class)
 public class AutoServerListMixin {
+    private static final String PINNED_ADDRESS = "mc.hypemc.pro";
+
     @Inject(method = "remove", at = @At("HEAD"), cancellable = true)
     private void enoughvisuals$keepAutoServer(ServerInfo server, CallbackInfo callback) {
         if (AutoServerSync.isSyncing) return;
-        if ("mc.hypemc.pro".equalsIgnoreCase(server.address)) {
+        if (server != null && server.address != null
+                && PINNED_ADDRESS.equalsIgnoreCase(server.address.trim())) {
             callback.cancel();
             return;
         }
