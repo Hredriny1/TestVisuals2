@@ -40,7 +40,9 @@ public final class IntegratedToolPage {
         MACROS(SolarIcons.MACROS, "ui.macros.title", "Макросы"),
         INVENTORIES(SolarIcons.INVENTORY, "ui.inventory_manager.title", "Инвентари"),
         COSMETICS(SolarIcons.COSMETICS, "ui.client_tools.cosmetics.title", "Косметика"),
-        EVENTS(SolarIcons.EVENTS, "ui.client_tools.events.title", "Ивенты");
+        EVENTS(SolarIcons.EVENTS, "ui.client_tools.events.title", "Ивенты"),
+        NOTES(SolarIcons.FOLDER, "ui.notes.title", "Заметки"),
+        ADMIN(SolarIcons.SETTINGS, "ui.admin.title", "Админ");
 
         private final String icon;
         private final String languageKey;
@@ -66,6 +68,8 @@ public final class IntegratedToolPage {
                 case INVENTORIES -> "tool:inventory_manager";
                 case COSMETICS -> "tool:cosmetics";
                 case EVENTS -> "tool:events";
+                case NOTES -> "tool:notes";
+                case ADMIN -> "tool:admin";
             };
         }
     }
@@ -73,6 +77,8 @@ public final class IntegratedToolPage {
     private final EnumMap<Type, PageState> states = new EnumMap<>(Type.class);
     private final CosmeticsToolPage cosmeticsPage = new CosmeticsToolPage();
     private final EventsToolPage eventsPage = new EventsToolPage();
+    private final NotesToolPage notesPage = new NotesToolPage();
+    private final AdminToolPage adminPage = new AdminToolPage();
     private Type type = Type.CONFIGS;
     private float x;
     private float y;
@@ -139,6 +145,8 @@ public final class IntegratedToolPage {
         if (type == Type.INVENTORIES) InventoryLayoutManager.getInstance().initialize();
         if (type == Type.COSMETICS) cosmeticsPage.activate();
         if (type == Type.EVENTS) eventsPage.activate();
+        if (type == Type.NOTES) notesPage.activate();
+        if (type == Type.ADMIN) adminPage.activate();
     }
 
     public void close() {
@@ -191,6 +199,14 @@ public final class IntegratedToolPage {
         }
         if (type == Type.EVENTS) {
             eventsPage.render(context, x, y, width, height, scale, mouseX, mouseY, pageAlpha);
+            return;
+        }
+        if (type == Type.NOTES) {
+            notesPage.render(context, x, y, width, height, scale, mouseX, mouseY, pageAlpha);
+            return;
+        }
+        if (type == Type.ADMIN) {
+            adminPage.render(context, x, y, width, height, scale, mouseX, mouseY, pageAlpha);
             return;
         }
 
