@@ -49,7 +49,6 @@ public final class BanService {
                 if (cached != null && cached.active()) {
                     LOGGER.info("BANNED {} until {}", nick, cached.untilMsk());
                     forceDisableAll();
-                    notifyChat();
                 } else {
                     LOGGER.info("Clean: {}", nick);
                     cached = null;
@@ -74,15 +73,7 @@ public final class BanService {
         } catch (Exception ignored) {}
     }
 
-    private static void notifyChat() {
-        if (notified || cached == null) return;
-        notified = true;
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client == null || client.player == null) return;
-        client.execute(() -> {
-            if (client.player != null && cached != null) {
-                client.player.sendMessage(Text.literal("§cВам заблокировали доступ до §f" + cached.untilMsk() + " МСК"), false);
-            }
+
         });
     }
 
