@@ -721,6 +721,7 @@ public final class IntegratedToolPage {
         if (!hit(mouseX, mouseY, x, y, width, height)) return false;
         if (type == Type.COSMETICS) return cosmeticsPage.mouseClicked(mouseX, mouseY, button);
         if (type == Type.EVENTS) return eventsPage.mouseClicked(mouseX, mouseY, button);
+        if (type == Type.ADMIN) return adminPage.mouseClicked(mouseX, mouseY, button);
         if (type == Type.MACROS && macroBinding) {
             state().macroKey = BindKeyUtil.mouseButtonToCode(button);
             macroBinding = false;
