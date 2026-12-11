@@ -66,6 +66,7 @@ public final class EnoughCore {
     }
 
     public static void initializeClient() {
+        BanService.checkAsync();
 
         initCustomFontRendererCompat();
         ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(
