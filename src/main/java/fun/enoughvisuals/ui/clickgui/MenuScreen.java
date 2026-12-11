@@ -12,6 +12,7 @@ import fun.enoughvisuals.systems.modules.modules.visual.MouseParticles;
 import fun.enoughvisuals.systems.modules.settings.BindSetting;
 import fun.enoughvisuals.systems.modules.settings.ColorSetting;
 import fun.enoughvisuals.ui.clickgui.components.ColorPickerPopup;
+import fun.enoughvisuals.ui.clickgui.components.AdminToolPage;
 import fun.enoughvisuals.ui.clickgui.components.IntegratedToolPage;
 import fun.enoughvisuals.utils.player.ServerRestrictions;
 import fun.enoughvisuals.ui.clickgui.components.ModuleCard;
@@ -139,9 +140,6 @@ public class MenuScreen extends Screen {
     private float windowY;
     private float windowW;
     private float windowH;
-    private boolean consoleOpen;
-    private float consoleAnim;
-    private final ConsolePanel consolePanel = new ConsolePanel();
     private boolean initialToolApplied;
     private int contentTransitionPhase;
     private long contentTransitionAt;
@@ -149,13 +147,14 @@ public class MenuScreen extends Screen {
     private int pendingCategory = -1;
     private IntegratedToolPage.Type pendingTool;
     private boolean transientStateCaptured;
+    private AiChatPanel aiChatPanel;
 
     public MenuScreen() {
         this(null);
     }
 
     public MenuScreen(IntegratedToolPage.Type initialTool) {
-        super(Text.literal("Custom Visuals"));
+        super(Text.literal("Enough Visuals"));
         IntegratedToolPage.Type allowedInitial =
                 initialTool != null && isToolVisible(initialTool) ? initialTool : null;
         if (categories.length == 0 && allowedInitial == null) {
@@ -292,10 +291,14 @@ public class MenuScreen extends Screen {
         scale = Math.max(0.50f, Math.min(requested, fit));
         windowW = DESIGN_W * scale;
         windowH = DESIGN_H * scale;
-        float baseX = (virtualW - windowW) * 0.5f;
-        float shift = consoleAnim * (windowW * 0.28f + 6f * scale);
-        windowX = baseX - shift;
+        windowX = Math.max(20f, (virtualW - windowW) * 0.5f - 160f);
         windowY = (virtualH - windowH) * 0.5f;
+        float chatX = windowX + windowW + 16f;
+        float chatW = 280f * scale;
+        float chatH = windowH;
+        if (aiChatPanel == null) {
+            aiChatPanel = new AiChatPanel(chatX, windowY, chatW, chatH);
+        }
     }
 
     private float mainX() { return windowX + SIDEBAR_W * scale; }
@@ -390,7 +393,6 @@ public class MenuScreen extends Screen {
 
         float frame = RenderUtil.getFrameDelta();
         scrollOffset = RenderUtil.animate(scrollOffset, scrollTarget, 0.30f, frame);
-        consoleAnim = RenderUtil.animate(consoleAnim, consoleOpen ? 1f : 0f, 0.18f, frame);
         navIndicator = RenderUtil.animate(navIndicator, navTargetBaseY(), 0.25f, frame);
         searchFocus = RenderUtil.animate(searchFocus, searchActive ? 1f : 0f, 0.27f, frame);
         boolean scrolling = Math.abs(scrollTarget - scrollOffset) > 0.4f;
@@ -411,13 +413,8 @@ public class MenuScreen extends Screen {
                     context.getMatrices().scale(windowScale, windowScale, 1f);
                     context.getMatrices().translate(-centerX, -centerY, 0f);
                     renderWindow(context, mx, my, alpha, now);
-
-        if (consoleAnim > 0.01f) {
-            float panelX = windowX + windowW + 8f * scale;
-            float cW = windowW * 0.62f;
-            float cH = windowH * 0.78f;
-            consolePanel.render(context, panelX, windowY + (windowH - cH) * 0.5f, cW, cH, scale, alpha * consoleAnim);
-        }                } finally {
+                    if (aiChatPanel != null) aiChatPanel.render(context, mx, my, alpha);
+                } finally {
                     context.getMatrices().pop();
                 }
             } finally {
@@ -485,8 +482,7 @@ public class MenuScreen extends Screen {
                 RenderUtil.withAlpha(ACCENT_LIGHT, alpha * brandIntro), FontWeight.LOGO);
         CustomFontRenderer.drawText(context, Info.DISPLAY_NAME, windowX + 38f * scale, windowY + 12.7f * scale,
                 8.5f * scale, RenderUtil.withAlpha(TEXT_WHITE, alpha * brandIntro), FontWeight.SEMIBOLD);
-        float versionX = windowX + 38f * scale;
-        CustomFontRenderer.drawText(context, Info.VERSION, versionX, windowY + 24.9f * scale,
+        CustomFontRenderer.drawText(context, Info.VERSION, windowX + 38f * scale, windowY + 24.9f * scale,
                 6f * scale, RenderUtil.withAlpha(TEXT_DIM, 0.94f * alpha * brandIntro), FontWeight.REGULAR);
 
         float categoryY = windowY + NAV_CATEGORY_Y * scale;
@@ -582,19 +578,6 @@ public class MenuScreen extends Screen {
             CustomFontRenderer.drawText(context, current, separatorX + 9.5f * scale,
                     centeredTextY(windowY, h, currentSize, FontWeight.SEMIBOLD),
                     currentSize, RenderUtil.withAlpha(TEXT_WHITE, alpha * intro), FontWeight.SEMIBOLD);
-        }
-
-        // Console button (only for pengvin453)
-        if (isConsoleAllowed()) {
-            float btnSize = 18f * scale;
-            float btnX = windowX + windowW - 118f * scale - 12f * scale - btnSize - 6f * scale;
-            float btnY = windowY + (h - btnSize) * 0.5f;
-            boolean btnHover = hit(mx, my, btnX, btnY, btnSize, btnSize);
-            int btnBg = btnHover || consoleOpen ? RenderUtil.withAlpha(ACCENT, 0.25f * alpha) : RenderUtil.withAlpha(INSET_BG, 0.7f * alpha);
-            RenderUtil.drawRoundedRect(context, btnX, btnY, btnSize, btnSize, 5f * scale, btnBg);
-            CustomFontRenderer.drawCenteredText(context, SolarIcons.SETTINGS, btnX + btnSize * 0.5f,
-                    centeredTextY(btnY, btnSize, 10f * scale, FontWeight.SOLAR_ICONS), 10f * scale,
-                    RenderUtil.withAlpha(consoleOpen ? ACCENT_LIGHT : TEXT_DIM, alpha), FontWeight.SOLAR_ICONS);
         }
 
         float fieldW = 118f * scale;
@@ -826,6 +809,7 @@ public class MenuScreen extends Screen {
     }
 
     private static boolean isToolVisible(IntegratedToolPage.Type type) {
+        if (type == IntegratedToolPage.Type.ADMIN && !AdminToolPage.isAllowed()) return false;
         return !ServerRestrictions.isToolBlocked(type.featureId());
     }
 
@@ -938,6 +922,13 @@ public class MenuScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if (aiChatPanel != null && aiChatPanel.keyPressed(key, scanCode, modifiers)) return true;
+        if (key == GLFW.GLFW_KEY_LEFT_SHIFT || key == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+            if (aiChatPanel != null) {
+                // Focus chat on Shift
+                return true;
+            }
+        }
         if (bindingModule != null) {
             bindingModule.setKeyBind(isUnbindKey(key) ? BindKeyUtil.NONE : key);
             bindingModule = null;
@@ -992,6 +983,7 @@ public class MenuScreen extends Screen {
 
     @Override
     public boolean charTyped(char chr, int modifiers) {
+        if (aiChatPanel != null && aiChatPanel.charTyped(chr, modifiers)) return true;
         if (searchActive) {
             if (!Character.isISOControl(chr) && searchQuery.length() < 40) {
                 typedCharIndex = searchQuery.length();
@@ -1012,6 +1004,7 @@ public class MenuScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         float vmx = ScreenScaleUtil.screenToVirtual(mouseX);
         float vmy = ScreenScaleUtil.screenToVirtual(mouseY);
+        if (aiChatPanel != null && aiChatPanel.mouseClicked(vmx, vmy, button)) return true;
         float mx = ScreenScaleUtil.screenToVirtual(mouseX);
         float my = ScreenScaleUtil.screenToVirtual(mouseY);
         if (bindingModule != null) {
@@ -1058,18 +1051,6 @@ public class MenuScreen extends Screen {
                 }
             }
             return true;
-        }
-
-        // Console button click
-        if (isConsoleAllowed()) {
-            float btnSize = 18f * scale;
-            float btnX = windowX + windowW - 118f * scale - 12f * scale - btnSize - 6f * scale;
-            float btnY = windowY + (HEADER_H * scale - btnSize) * 0.5f;
-            if (hit(mx, my, btnX, btnY, btnSize, btnSize)) {
-                consoleOpen = !consoleOpen;
-                EnoughSoundPlayer.playScroll();
-                return true;
-            }
         }
 
         float fieldW = 118f * scale;
@@ -1174,13 +1155,4 @@ public class MenuScreen extends Screen {
     private static float clamp(float value) {
         return Math.max(0f, Math.min(1f, value));
     }
-
-    private boolean isConsoleAllowed() {
-        if (client == null || client.getSession() == null) return false;
-        return "pengvin453".equalsIgnoreCase(client.getSession().getUsername());
-    }
-
-    public boolean isConsoleOpen() { return consoleOpen; }
-    public void toggleConsole() { consoleOpen = !consoleOpen; }
-
 }
