@@ -123,7 +123,7 @@ public final class LanguagePickerScreen extends Screen {
 
         String title = ClientLanguage.text("ui.language.title", "Языки");
         CustomFontRenderer.drawCenteredText(context, title, virtualWidth * 0.5f,
-                layout.y - 19.5f * layout.scale, 12.0f * layout.scale,
+                layout.y - 19.5f * layout.scale, 10.5f * layout.scale,
                 RenderUtil.withAlpha(TEXT, alpha), FontWeight.BOLD);
 
         renderSectionLabel(context,
@@ -175,7 +175,7 @@ public final class LanguagePickerScreen extends Screen {
 
     private void renderSectionLabel(DrawContext context, String label, String icon,
                                     float x, float y, float scale, float alpha) {
-        float size = 7.6f * scale;
+        float size = 5.2f * scale;
         String trimmed = CustomFontRenderer.trimToWidth(label, 112f * scale, size, FontWeight.SEMIBOLD);
         CustomFontRenderer.drawText(context, trimmed, x, y, size,
                 RenderUtil.withAlpha(MUTED, alpha * 0.62f), FontWeight.SEMIBOLD);
@@ -212,7 +212,7 @@ public final class LanguagePickerScreen extends Screen {
         AnimatedFlagRenderer.draw(context, language.flagAsset(), x + 4.5f * layout.scale,
                 y + (layout.cardH - flagSize) * 0.5f, flagSize, alpha);
         float textX = x + 21.5f * layout.scale;
-        float nameSize = 5.35f * layout.scale;
+        float nameSize = 7.2f * layout.scale;
         String name = CustomFontRenderer.trimToWidth(language.displayName(),
                 layout.cardW - 29f * layout.scale, nameSize, FontWeight.SEMIBOLD);
         CustomFontRenderer.drawText(context, name, textX, y + 4f * layout.scale,
@@ -225,7 +225,7 @@ public final class LanguagePickerScreen extends Screen {
                     + Math.round(ClientLanguage.translationProgress() * 100f) + "%";
         } else detail = "Google Translate";
         detail = CustomFontRenderer.trimToWidth(detail, layout.cardW - 29f * layout.scale,
-                4.1f * layout.scale, FontWeight.SEMIBOLD);
+                5.4f * layout.scale, FontWeight.SEMIBOLD);
         CustomFontRenderer.drawText(context, detail, textX, y + 12.5f * layout.scale,
                 4.1f * layout.scale, RenderUtil.withAlpha(MUTED, alpha * 0.72f), FontWeight.SEMIBOLD);
 
@@ -251,7 +251,7 @@ public final class LanguagePickerScreen extends Screen {
         RenderUtil.drawRoundedRect(context, x, y, width, height, 5f * scale,
                 RenderUtil.withAlpha(RenderUtil.lerpColor(base, hoverColor, hover),
                         alpha * (active ? 0.98f : 0.92f)));
-        float size = 6.8f * scale;
+        float size = 4.75f * scale;
         float textY = y + (height - CustomFontRenderer.getTextHeight(size, FontWeight.SEMIBOLD)) * 0.5f;
         CustomFontRenderer.drawText(context, label, x + 4.5f * scale, textY, size,
                 RenderUtil.withAlpha(TEXT, alpha), FontWeight.SEMIBOLD);
@@ -418,8 +418,8 @@ public final class LanguagePickerScreen extends Screen {
 
     private Layout layout() {
         float scale = layoutScale();
-        float w = Math.min(430.0f * scale, virtualWidth - 16f * scale);
-        float h = Math.min(300f * scale, virtualHeight - 36f * scale);
+        float w = Math.min(420f * scale, virtualWidth - 24f * scale);
+        float h = Math.min(310f * scale, virtualHeight - 50f * scale);
         float x = virtualWidth * 0.5f - w * 0.5f;
         float y = virtualHeight * 0.5f - h * 0.5f;
         float listX = x + 12f * scale;
@@ -427,14 +427,14 @@ public final class LanguagePickerScreen extends Screen {
         float gap = 5f * scale;
         float listW = w - 28f * scale;
         float cardW = (listW - gap * (COLUMNS - 1)) / COLUMNS;
-        float cardH = 44f * scale;
+        float cardH = 40f * scale;
         float listH = Math.max(cardH, h - 58f * scale);
-        float buttonY = y + h - 28f * scale;
-        float buttonH = 24f * scale;
+        float buttonY = y + h - 20f * scale;
+        float buttonH = 18f * scale;
         float autoX = x + 12f * scale;
-        float autoW = 100f * scale;
-        float closeX = autoX + autoW + 8f * scale;
-        float closeW = 70f * scale;
+        float autoW = 75f * scale;
+        float closeX = autoX + 80.5f * scale;
+        float closeW = 45.5f * scale;
         return new Layout(x, y, w, h, listX, listY, listW, listH,
                 cardW, cardH, gap, autoX, autoW, closeX, closeW, buttonY, buttonH, scale);
     }
