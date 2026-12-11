@@ -148,7 +148,6 @@ public class MenuScreen extends Screen {
     private int pendingCategory = -1;
     private IntegratedToolPage.Type pendingTool;
     private boolean transientStateCaptured;
-    private AiChatPanel aiChatPanel;
 
     public MenuScreen() {
         this(null);
@@ -293,14 +292,8 @@ public class MenuScreen extends Screen {
         scale = Math.max(0.50f, Math.min(requested, fit));
         windowW = DESIGN_W * scale;
         windowH = DESIGN_H * scale;
-        windowX = Math.max(20f, (virtualW - windowW) * 0.5f - 160f);
+        windowX = Math.max(20f, (virtualW - windowW) * 0.5f);
         windowY = (virtualH - windowH) * 0.5f;
-        float chatX = windowX + windowW + 16f;
-        float chatW = 280f * scale;
-        float chatH = windowH;
-        if (aiChatPanel == null) {
-            aiChatPanel = new AiChatPanel(chatX, windowY, chatW, chatH);
-        }
     }
 
     private float mainX() { return windowX + SIDEBAR_W * scale; }
@@ -420,7 +413,6 @@ public class MenuScreen extends Screen {
                     context.getMatrices().scale(windowScale, windowScale, 1f);
                     context.getMatrices().translate(-centerX, -centerY, 0f);
                     renderWindow(context, mx, my, alpha, now);
-                    if (aiChatPanel != null) aiChatPanel.render(context, mx, my, alpha);
                 } finally {
                     context.getMatrices().pop();
                 }
@@ -929,13 +921,6 @@ public class MenuScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
-        if (aiChatPanel != null && aiChatPanel.keyPressed(key, scanCode, modifiers)) return true;
-        if (key == GLFW.GLFW_KEY_LEFT_SHIFT || key == GLFW.GLFW_KEY_RIGHT_SHIFT) {
-            if (aiChatPanel != null) {
-                // Focus chat on Shift
-                return true;
-            }
-        }
         if (bindingModule != null) {
             bindingModule.setKeyBind(isUnbindKey(key) ? BindKeyUtil.NONE : key);
             bindingModule = null;
@@ -990,7 +975,6 @@ public class MenuScreen extends Screen {
 
     @Override
     public boolean charTyped(char chr, int modifiers) {
-        if (aiChatPanel != null && aiChatPanel.charTyped(chr, modifiers)) return true;
         if (searchActive) {
             if (!Character.isISOControl(chr) && searchQuery.length() < 40) {
                 typedCharIndex = searchQuery.length();
@@ -1011,7 +995,6 @@ public class MenuScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         float vmx = ScreenScaleUtil.screenToVirtual(mouseX);
         float vmy = ScreenScaleUtil.screenToVirtual(mouseY);
-        if (aiChatPanel != null && aiChatPanel.mouseClicked(vmx, vmy, button)) return true;
         float mx = ScreenScaleUtil.screenToVirtual(mouseX);
         float my = ScreenScaleUtil.screenToVirtual(mouseY);
         if (bindingModule != null) {
