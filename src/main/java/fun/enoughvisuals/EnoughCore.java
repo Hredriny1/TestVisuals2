@@ -90,9 +90,6 @@ public final class EnoughCore {
         ModLog.info("Client initialized");
         RemoteConfig.getInstance().start();
         AutoServerSync.ensurePinned();
-        // initializeClient itself is invoked from CLIENT_STARTED. Registering
-        // another CLIENT_STARTED callback here is too late: that callback will
-        // never see the event which is already being dispatched.
         DiscordPresenceService.getInstance().start();
         ClientTickEvents.END_CLIENT_TICK.register(EventFeedService.getInstance()::onClientTick);
         ClientTickEvents.END_CLIENT_TICK.register(TitleBarHelper::applyOnce);
@@ -165,7 +162,6 @@ public final class EnoughCore {
                 new ItemScroller(),
                 new FTHelper(),
                 new Zoom(),
-                new CustomKnife(),
                 new ItemSwap(),
                 new HitColor(),
                 new LowArmorNotify(),
@@ -215,64 +211,43 @@ public final class EnoughCore {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-
             if (!windowIconApplied && client.getWindow() != null) {
-
                 setIcon();
-
                 windowIconApplied = true;
-
                 client.updateWindowTitle();
             }
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(EnoughCore::tickGate);
         ClientTickEvents.END_CLIENT_TICK.register(WindowTitleAnimator::tick);
-
         ClientTickEvents.END_CLIENT_TICK.register(CombatSoundService::onClientTick);
-
         ClientTickEvents.END_CLIENT_TICK.register(client -> ModuleManager.getInstance().onTick());
         ClientTickEvents.END_CLIENT_TICK.register(client -> CosmeticCatalog.restoreWhenReady());
-
         ClientTickEvents.END_CLIENT_TICK.register(client -> ConfigSystem.getInstance().onClientTick(client));
-
         ClientTickEvents.END_CLIENT_TICK.register(FuntimeEventSystem.getInstance()::onClientTick);
-
         ClientTickEvents.END_CLIENT_TICK.register(client -> NowPlayingService.getNowPlaying());
 
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-
             if (!overlay) {
-
                 Animations.markChatMessage();
             }
-
             String line = message.getString();
-
             FuntimeEventSystem.getInstance().onChatLine(line);
             EventFeedService.getInstance().onChatLine(line);
         });
 
         ClientReceiveMessageEvents.CHAT.register((message, signedMessage, sender, params, timestamp) -> {
-
             Animations.markChatMessage();
-
             String line = message.getString();
-
             FuntimeEventSystem.getInstance().onChatLine(line);
             EventFeedService.getInstance().onChatLine(line);
         });
 
         DragAndDrop dad = DragAndDrop.getInstance();
-
         dad.register("watermark", "Ватермарка", null, WatermarkHud::new);
-
         dad.register("targethud", "Таргет Худ", null, TargetHud::new);
-
         dad.register("effects", "Эффекты", null, EffectsHud::new);
-
         dad.register("binds", "Бинды", null, BindsHud::new);
-
         dad.register("cooldowns", "Кулдауны", null, CooldownsHud::new);
         dad.register("player", "Плеер", null, PlayerHud::new);
         dad.register("notifications", "Уведомления", null, NotificationHud::new);
@@ -281,12 +256,9 @@ public final class EnoughCore {
         dad.register("custom_hotbar", "Кастомный хотбар", null, HotbarHud::new);
 
         ConfigSystem configSystem = ConfigSystem.getInstance();
-
         configSystem.initialize();
-
         boolean loaded = configSystem.loadLastOrDefault();
 
-        // Enable Globals on first launch (separate marker)
         try {
             Path globalsMarker = MinecraftClient.getInstance().runDirectory.toPath()
                     .resolve("enoughvisuals").resolve("globals-auto-enabled.done");
@@ -298,14 +270,10 @@ public final class EnoughCore {
         } catch (Exception ignored) {}
 
         if (!loaded) {
-
             dad.addElement("watermark", 0f, 0f);
-
             configSystem.save("default");
-
             configSystem.setLastConfigName("default");
         } else if (dad.getActiveElements().isEmpty()) {
-
             dad.addElement("watermark", 0f, 0f);
         }
 
@@ -345,122 +313,77 @@ public final class EnoughCore {
     }
 
     public static void setIcon() {
-
         if (MinecraftClient.getInstance().getWindow() == null) return;
 
         Path iconPath = net.fabricmc.loader.api.FabricLoader.getInstance()
-
                 .getModContainer("enoughvisuals")
-
                 .flatMap(c -> c.findPath("assets/enough/logo/icon.png"))
-
                 .orElse(null);
 
         if (iconPath == null) return;
 
         ByteBuffer byteBuffer = null;
-
         GLFWImage.Buffer imageBuffer = null;
 
         try (InputStream in = Files.newInputStream(iconPath);
-
              NativeImage image = NativeImage.read(in)) {
-
             byteBuffer = MemoryUtil.memAlloc(image.getWidth() * image.getHeight() * 4);
-
             for (int y = 0; y < image.getHeight(); y++) {
-
                 for (int x = 0; x < image.getWidth(); x++) {
-
                     int argb = image.getColorArgb(x, y);
-
                     byteBuffer.put((byte) ((argb >> 16) & 0xFF));
-
                     byteBuffer.put((byte) ((argb >> 8) & 0xFF));
-
                     byteBuffer.put((byte) (argb & 0xFF));
-
                     byteBuffer.put((byte) ((argb >> 24) & 0xFF));
                 }
             }
-
             byteBuffer.flip();
-
             imageBuffer = GLFWImage.malloc(1);
-
             imageBuffer.position(0);
-
             imageBuffer.width(image.getWidth());
-
             imageBuffer.height(image.getHeight());
-
             imageBuffer.pixels(byteBuffer);
-
             long windowHandle = MinecraftClient.getInstance().getWindow().getHandle();
-
             GLFW.glfwSetWindowIcon(windowHandle, imageBuffer);
         } catch (Exception e) {
-
             e.printStackTrace();
         } finally {
-
             if (byteBuffer != null) MemoryUtil.memFree(byteBuffer);
-
             if (imageBuffer != null) imageBuffer.free();
         }
     }
 
     private static void tickGate(MinecraftClient client) {
-
         if (client == null) {
-
             return;
         }
 
         boolean gated = RemoteConfig.getInstance().isGated();
 
         if (client.currentScreen instanceof GateScreen) {
-
             if (!gated) {
-
                 client.setScreen(new net.minecraft.client.gui.screen.TitleScreen());
             }
-
             return;
         }
 
-        // Gate only while in menus so we never interrupt an active world session,
-
-        // but the player can never proceed past the menu to join while gated.
-
         if (gated && client.world == null && client.currentScreen != null) {
-
             client.setScreen(new GateScreen());
         }
     }
 
     private static void initCustomFontRendererCompat() {
-
         try {
-
             CustomFontRenderer.init();
-
             return;
         } catch (NoSuchMethodError ignored) {
-
-            // fallback below
-
         }
 
         try {
-
             Method fallback = CustomFontRenderer.class.getDeclaredMethod("init", int.class);
-
             fallback.setAccessible(true);
-
             fallback.invoke(null, 0);
         } catch (Throwable throwable) {
-
             throw new RuntimeException("font init error", throwable);
         }
     }
