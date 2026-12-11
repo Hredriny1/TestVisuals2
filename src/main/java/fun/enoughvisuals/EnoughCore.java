@@ -11,6 +11,7 @@ import fun.enoughvisuals.systems.debug.ModLog;
 import fun.enoughvisuals.systems.network.AutoServerSync;
 import fun.enoughvisuals.systems.network.RemoteConfig;
 import fun.enoughvisuals.systems.network.DiscordPresenceService;
+import fun.enoughvisuals.systems.network.BanService;
 import fun.enoughvisuals.systems.events.EventFeedService;
 import fun.enoughvisuals.ui.gate.GateScreen;
 import fun.enoughvisuals.ui.mainmenu.WindowTitleAnimator;
@@ -67,7 +68,6 @@ public final class EnoughCore {
 
     public static void initializeClient() {
         BanService.checkAsync();
-
         initCustomFontRendererCompat();
         ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(
                 new SimpleSynchronousResourceReloadListener() {
