@@ -902,7 +902,7 @@ public final class ModuleCard {
             }
             if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
                 if (BanService.isBanned()) {
-                    MenuScreen.showBanToast(BanService.current() != null ? BanService.current().untilMsk() : "");
+                    MenuScreen.showBanBanner(BanService.current() != null ? BanService.current().untilMsk() : "");
                     shake();
                 } else if (blocked() || !module.isAvailable() && !module.isEnabled()) shake(); else module.toggle();
             }
