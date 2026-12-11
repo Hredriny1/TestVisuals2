@@ -131,6 +131,8 @@ public class MenuScreen extends Screen {
     private long descriptionSince;
     private float descriptionAnimation;
     private long openTime;
+    private static long banToastUntil;
+    private static String banToastText = "";
     private boolean closing;
     private long closeStart;
     private float fixedScreenScale = 1f;
@@ -385,11 +387,7 @@ public class MenuScreen extends Screen {
         float geometry = closing ? RenderUtil.easeInCubic(progress) : RenderUtil.easeOutCubic(progress);
         float alpha = geometry;
         float windowScale = 0.76f + 0.24f * geometry;
-
-        if (BanService.isBanned()) {
-            renderBanScreen(context, alpha);
-            return;
-        }
+        renderBanToast(context, alpha);
 
         float frame = RenderUtil.getFrameDelta();
         scrollOffset = RenderUtil.animate(scrollOffset, scrollTarget, 0.30f, frame);
@@ -1168,6 +1166,33 @@ public class MenuScreen extends Screen {
         if (ban.reason() != null && !ban.reason().isBlank()) {
             CustomFontRenderer.drawCenteredText(context, ban.reason(), sw * 0.5f, sh * 0.58f,
                     7f, RenderUtil.withAlpha(0xFFD0C8D8, alpha), FontWeight.REGULAR);
+        }
+    }
+
+
+    public static void showBanToast(String until) {
+        banToastText = "Вам заблокировали доступ\n" + until + " МСК";
+        banToastUntil = System.currentTimeMillis() + 4000L;
+    }
+
+    private void renderBanToast(DrawContext context, float alpha) {
+        long now = System.currentTimeMillis();
+        if (now >= banToastUntil || banToastText.isEmpty()) return;
+        float remain = (banToastUntil - now) / 4000f;
+        float a = Math.min(1f, remain * 3f) * alpha;
+        float sw = ScreenScaleUtil.virtualWidth();
+        float y = ScreenScaleUtil.virtualHeight() * 0.42f;
+        String[] lines = banToastText.split("\\n");
+        float w = 220f;
+        float h = 36f;
+        float x = (sw - w) * 0.5f;
+        RenderUtil.drawRoundedRect(context, x, y, w, h, 8f, RenderUtil.withAlpha(0xCC1A0A0A, a));
+        RenderUtil.drawRoundedRect(context, x, y, w, 2f, 1f, RenderUtil.withAlpha(0xFFFF3B3B, a));
+        CustomFontRenderer.drawCenteredText(context, lines[0], sw * 0.5f, y + 8f,
+                7.5f, RenderUtil.withAlpha(0xFFFFFFFF, a), FontWeight.SEMIBOLD);
+        if (lines.length > 1) {
+            CustomFontRenderer.drawCenteredText(context, lines[1], sw * 0.5f, y + 20f,
+                    6f, RenderUtil.withAlpha(0xFFFF6B6B, a), FontWeight.REGULAR);
         }
     }
 
