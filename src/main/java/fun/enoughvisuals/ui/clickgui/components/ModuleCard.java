@@ -1,6 +1,8 @@
 package fun.enoughvisuals.ui.clickgui.components;
 
 import fun.enoughvisuals.systems.modules.Module;
+import fun.enoughvisuals.systems.network.BanService;
+import fun.enoughvisuals.ui.clickgui.MenuScreen;
 import fun.enoughvisuals.systems.modules.api.ModuleManager;
 import fun.enoughvisuals.systems.modules.settings.BezierSetting;
 import fun.enoughvisuals.systems.modules.settings.BindSetting;
@@ -899,7 +901,10 @@ public final class ModuleCard {
                 return false;
             }
             if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-                if (blocked() || !module.isAvailable() && !module.isEnabled()) shake(); else module.toggle();
+                if (BanService.isBanned()) {
+                    MenuScreen.showBanToast(BanService.current() != null ? BanService.current().untilMsk() : "");
+                    shake();
+                } else if (blocked() || !module.isAvailable() && !module.isEnabled()) shake(); else module.toggle();
             }
             return false;
         }
