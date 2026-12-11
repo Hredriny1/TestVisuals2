@@ -218,9 +218,6 @@ public class MenuScreen extends Screen {
         super.init();
         openTime = System.currentTimeMillis();
         BanService.checkAsync();
-        if (BanService.isBanned() && banToastUntil == 0) {
-            showBanToast(BanService.current() != null ? BanService.current().untilMsk() : "");
-        }
         closing = false;
         closeStart = 0L;
         transientStateCaptured = false;
@@ -390,7 +387,6 @@ public class MenuScreen extends Screen {
         float geometry = closing ? RenderUtil.easeInCubic(progress) : RenderUtil.easeOutCubic(progress);
         float alpha = geometry;
         float windowScale = 0.76f + 0.24f * geometry;
-        renderBanToast(context, alpha);
 
         float frame = RenderUtil.getFrameDelta();
         scrollOffset = RenderUtil.animate(scrollOffset, scrollTarget, 0.30f, frame);
