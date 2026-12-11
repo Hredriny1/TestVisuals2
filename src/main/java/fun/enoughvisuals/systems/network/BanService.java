@@ -3,6 +3,7 @@ package fun.enoughvisuals.systems.network;
 import fun.enoughvisuals.systems.modules.Module;
 import fun.enoughvisuals.systems.modules.api.ModuleManager;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.text.Text;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,7 +18,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Properties;
 import java.util.concurrent.CompletableFuture;
 
-/** Checks and writes bans against the remote TiDB Cloud database. */
+/** Checks bans against TiDB Cloud. Forces modules off and notifies in chat. */
 public final class BanService {
     private static final Logger LOGGER = LoggerFactory.getLogger("EnoughVisuals/Bans");
     private static final String HOST = "gateway01.ap-northeast-1.prod.aws.tidbcloud.com";
@@ -30,7 +31,7 @@ public final class BanService {
 
     private static volatile BanInfo cached;
     private static volatile boolean checking;
-    private static volatile String lastError = "";
+    private static volatile boolean notified;
 
     private BanService() {}
 
@@ -41,20 +42,20 @@ public final class BanService {
         String nick = client.getSession().getUsername();
         if (nick == null || nick.isBlank()) return;
         checking = true;
-        lastError = "";
         CompletableFuture.runAsync(() -> {
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
                 cached = query(nick);
                 if (cached != null && cached.active()) {
-                    LOGGER.info("Ban check for {}: BANNED until {}", nick, cached.untilMsk());
-                    ModuleManager.getInstance().getModules().forEach(m -> { if (m.isEnabled()) m.disable(); });
+                    LOGGER.info("BANNED {} until {}", nick, cached.untilMsk());
+                    forceDisableAll();
+                    notifyChat();
                 } else {
-                    LOGGER.info("Ban check for {}: clean", nick);
+                    LOGGER.info("Clean: {}", nick);
+                    cached = null;
                 }
             } catch (Throwable e) {
-                lastError = e.getClass().getSimpleName() + ": " + e.getMessage();
-                LOGGER.warn("Ban check failed for {}: {}", nick, lastError, e);
+                LOGGER.warn("Ban check failed: {}", e.getMessage());
                 cached = null;
             } finally {
                 checking = false;
@@ -64,8 +65,26 @@ public final class BanService {
 
     public static BanInfo current() { return cached; }
     public static boolean isBanned() { return cached != null && cached.active(); }
-    public static String lastError() { return lastError; }
-    public static void reset() { cached = null; lastError = ""; }
+
+    private static void forceDisableAll() {
+        try {
+            for (Module m : ModuleManager.getInstance().getModules()) {
+                if (m.isEnabled()) m.disable();
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private static void notifyChat() {
+        if (notified || cached == null) return;
+        notified = true;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null || client.player == null) return;
+        client.execute(() -> {
+            if (client.player != null && cached != null) {
+                client.player.sendMessage(Text.literal("§cВам заблокировали доступ до §f" + cached.untilMsk() + " МСК"), false);
+            }
+        });
+    }
 
     public static boolean addBan(String nick, String reason, long hours) {
         if (nick == null || nick.isBlank() || hours <= 0) return false;
@@ -84,7 +103,6 @@ public final class BanService {
             }
         } catch (Exception e) {
             LOGGER.warn("Failed to add ban", e);
-            lastError = e.getMessage();
             return false;
         }
     }
