@@ -1,5 +1,6 @@
 package fun.enoughvisuals.ui.clickgui.components;
 
+import fun.enoughvisuals.systems.network.BanService;
 import fun.enoughvisuals.ui.clickgui.MenuScreen;
 import fun.enoughvisuals.utils.font.CustomFontRenderer;
 import fun.enoughvisuals.utils.font.CustomFontRenderer.FontWeight;
@@ -29,7 +30,8 @@ public final class AdminToolPage {
     private String banNick = "";
     private String banReason = "";
     private String banTime = "";
-    private int editField; // 0=none, 1=nick, 2=reason, 3=time
+    private int editField;
+    private float banBtnX, banBtnY, banBtnW, banBtnH; // 0=none, 1=nick, 2=reason, 3=time
     private final List<Ban> bans = new ArrayList<>();
 
     public static boolean isAllowed() {
@@ -69,7 +71,9 @@ public final class AdminToolPage {
         float btnY = iy + ih + 10f * scale;
         float btnW = 90f * scale;
         float btnH = 20f * scale;
-        float btnX = x + w - btnW - 12f * scale;
+        banBtnX = x + w - btnW - 12f * scale;
+        banBtnY = btnY; banBtnW = btnW; banBtnH = btnH;
+        float btnX = banBtnX;
         boolean hover = inside(mx, my, btnX, btnY, btnW, btnH);
         RenderUtil.drawRoundedRect(ctx, btnX, btnY, btnW, btnH, 6f * scale,
                 RenderUtil.withAlpha(hover ? ACCENT : 0xFF2A2735, alpha));
@@ -182,4 +186,22 @@ public final class AdminToolPage {
         final String nick, reason, until;
         Ban(String n, String r, String u) { nick = n; reason = r; until = u; }
     }
+
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (!unlocked) {
+            editingPass = true;
+            return true;
+        }
+        if (inside(mx, my, banBtnX, banBtnY, banBtnW, banBtnH)) {
+            long hours = 24;
+            try { hours = Long.parseLong(banTime.trim()); } catch (Exception ignored) {}
+            if (BanService.addBan(banNick, banReason, hours)) {
+                banNick = banReason = banTime = "";
+                loadBans();
+            }
+            return true;
+        }
+        return false;
+    }
+
 }
