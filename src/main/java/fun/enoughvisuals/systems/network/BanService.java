@@ -1,7 +1,7 @@
 package fun.enoughvisuals.systems.network;
 
 import fun.enoughvisuals.systems.modules.Module;
-import fun.enoughvisuals.systems.modules.ModuleManager;
+import fun.enoughvisuals.systems.modules.api.ModuleManager;
 import net.minecraft.client.MinecraftClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
