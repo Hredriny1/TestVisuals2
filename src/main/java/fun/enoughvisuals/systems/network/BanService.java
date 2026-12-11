@@ -28,48 +28,56 @@ public final class BanService {
 
     private static volatile BanInfo cached;
     private static volatile boolean checking;
-    private static volatile boolean checked;
+    private static volatile String lastError = "";
 
     private BanService() {}
 
     public static void checkAsync() {
-        if (checking || checked) return;
+        if (checking) return;
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.getSession() == null) return;
         String nick = client.getSession().getUsername();
         if (nick == null || nick.isBlank()) return;
         checking = true;
+        lastError = "";
         CompletableFuture.runAsync(() -> {
             try {
+                Class.forName("com.mysql.cj.jdbc.Driver");
                 cached = query(nick);
-            } catch (Exception e) {
-                LOGGER.warn("Ban check failed", e);
+                LOGGER.info("Ban check for {}: {}", nick, cached == null ? "clean" : "BANNED until " + cached.untilMsk());
+            } catch (Throwable e) {
+                lastError = e.getClass().getSimpleName() + ": " + e.getMessage();
+                LOGGER.warn("Ban check failed for {}: {}", nick, lastError, e);
                 cached = null;
             } finally {
                 checking = false;
-                checked = true;
             }
         });
     }
 
     public static BanInfo current() { return cached; }
     public static boolean isBanned() { return cached != null && cached.active(); }
-    public static void reset() { checked = false; cached = null; }
+    public static String lastError() { return lastError; }
+    public static void reset() { cached = null; lastError = ""; }
 
     public static boolean addBan(String nick, String reason, long hours) {
         if (nick == null || nick.isBlank() || hours <= 0) return false;
         Instant expires = Instant.now().plusSeconds(hours * 3600L);
-        try (Connection c = connect();
-             PreparedStatement ps = c.prepareStatement(
-                     "INSERT INTO bans (nickname, reason, expires_at, banned_by, active) VALUES (?,?,?,?,1)")) {
-            ps.setString(1, nick.trim());
-            ps.setString(2, reason == null || reason.isBlank() ? "Нарушение" : reason.trim());
-            ps.setTimestamp(3, Timestamp.from(expires));
-            ps.setString(4, "pengvin453");
-            ps.executeUpdate();
-            return true;
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            try (Connection c = connect();
+                 PreparedStatement ps = c.prepareStatement(
+                         "INSERT INTO bans (nickname, reason, expires_at, banned_by, active) VALUES (?,?,?,?,1)")) {
+                ps.setString(1, nick.trim());
+                ps.setString(2, reason == null || reason.isBlank() ? "Нарушение" : reason.trim());
+                ps.setTimestamp(3, Timestamp.from(expires));
+                ps.setString(4, "pengvin453");
+                ps.executeUpdate();
+                return true;
+            }
         } catch (Exception e) {
             LOGGER.warn("Failed to add ban", e);
+            lastError = e.getMessage();
             return false;
         }
     }
@@ -91,7 +99,7 @@ public final class BanService {
 
     private static Connection connect() throws Exception {
         String url = "jdbc:mysql://" + HOST + ":" + PORT + "/" + DB
-                + "?sslMode=REQUIRED&enabledTLSProtocols=TLSv1.2,TLSv1.3&connectTimeout=5000&socketTimeout=8000";
+                + "?sslMode=REQUIRED&enabledTLSProtocols=TLSv1.2,TLSv1.3&connectTimeout=6000&socketTimeout=8000";
         Properties props = new Properties();
         props.setProperty("user", USER);
         props.setProperty("password", PASS);
