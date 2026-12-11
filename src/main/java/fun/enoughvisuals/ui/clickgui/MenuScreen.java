@@ -218,6 +218,9 @@ public class MenuScreen extends Screen {
         super.init();
         openTime = System.currentTimeMillis();
         BanService.checkAsync();
+        if (BanService.isBanned() && banToastUntil == 0) {
+            showBanToast(BanService.current() != null ? BanService.current().untilMsk() : "");
+        }
         closing = false;
         closeStart = 0L;
         transientStateCaptured = false;
