@@ -485,7 +485,7 @@ public class MenuScreen extends Screen {
                 RenderUtil.withAlpha(ACCENT_LIGHT, alpha * brandIntro), FontWeight.LOGO);
         CustomFontRenderer.drawText(context, Info.DISPLAY_NAME, windowX + 38f * scale, windowY + 12.7f * scale,
                 8.5f * scale, RenderUtil.withAlpha(TEXT_WHITE, alpha * brandIntro), FontWeight.SEMIBOLD);
-        float versionX = windowX + 38f * scale + CustomFontRenderer.getTextWidth(sig, sigSize, FontWeight.REGULAR) + 5f * scale;
+        float versionX = windowX + 38f * scale;
         CustomFontRenderer.drawText(context, Info.VERSION, versionX, windowY + 24.9f * scale,
                 6f * scale, RenderUtil.withAlpha(TEXT_DIM, 0.94f * alpha * brandIntro), FontWeight.REGULAR);
 
