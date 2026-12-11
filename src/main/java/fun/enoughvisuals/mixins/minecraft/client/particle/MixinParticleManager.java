@@ -46,7 +46,7 @@ public class MixinParticleManager {
             return;
         }
         // Only suppress by distance/count if the particle is not a special no-render type
-        if (parameters != ParticleTypes.NO_RENDER && !Optimization.shouldSpawnParticle(x, y, z)) {
+        if (!Optimization.shouldSpawnParticle(x, y, z)) {
             cir.setReturnValue(null);
         }
     }
