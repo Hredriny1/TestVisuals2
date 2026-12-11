@@ -131,6 +131,8 @@ public class MenuScreen extends Screen {
     private long descriptionSince;
     private float descriptionAnimation;
     private long openTime;
+    private static long banBannerUntil;
+    private static String banBannerText = "";
     private static long banToastUntil;
     private static String banToastText = "";
     private boolean closing;
@@ -387,6 +389,7 @@ public class MenuScreen extends Screen {
         float geometry = closing ? RenderUtil.easeInCubic(progress) : RenderUtil.easeOutCubic(progress);
         float alpha = geometry;
         float windowScale = 0.76f + 0.24f * geometry;
+        renderBanBanner(context, alpha);
 
         float frame = RenderUtil.getFrameDelta();
         scrollOffset = RenderUtil.animate(scrollOffset, scrollTarget, 0.30f, frame);
@@ -1193,6 +1196,26 @@ public class MenuScreen extends Screen {
             CustomFontRenderer.drawCenteredText(context, lines[1], sw * 0.5f, y + 20f,
                     6f, RenderUtil.withAlpha(0xFFFF6B6B, a), FontWeight.REGULAR);
         }
+    }
+
+
+    public static void showBanBanner(String until) {
+        banBannerText = "Вам заблокировали доступ до " + until + " МСК";
+        banBannerUntil = System.currentTimeMillis() + 4000L;
+    }
+
+    private void renderBanBanner(DrawContext context, float alpha) {
+        long now = System.currentTimeMillis();
+        if (now >= banBannerUntil || banBannerText.isEmpty()) return;
+        float a = Math.min(1f, (banBannerUntil - now) / 1000f) * alpha;
+        float w = CustomFontRenderer.getTextWidth(banBannerText, 7f, FontWeight.SEMIBOLD) + 24f;
+        float h = 22f;
+        float x = windowX + (windowW - w) * 0.5f;
+        float y = windowY - h - 8f;
+        RenderUtil.drawRoundedRect(context, x, y, w, h, 6f, RenderUtil.withAlpha(0xCC1A0A0A, a));
+        RenderUtil.drawRoundedRect(context, x, y, w, 2f, 1f, RenderUtil.withAlpha(0xFFFF3B3B, a));
+        CustomFontRenderer.drawCenteredText(context, banBannerText, windowX + windowW * 0.5f, y + 6f,
+                7f, RenderUtil.withAlpha(0xFFFFFFFF, a), FontWeight.SEMIBOLD);
     }
 
 }
