@@ -217,7 +217,7 @@ public final class AccountSwitcherScreen extends Screen {
                                      float y, float alpha) {
         float scale = layoutScale();
         float x = panelX + 12f * scale;
-        float size = 6.4f * scale;
+        float size = 5.2f * scale;
         CustomFontRenderer.drawText(context, label, x, y, size,
                 RenderUtil.withAlpha(MUTED, alpha * 0.62f), FontWeight.SEMIBOLD);
         float iconSize = 5.1f * scale;
@@ -322,7 +322,7 @@ public final class AccountSwitcherScreen extends Screen {
         }
 
         float textX = x + 21.5f * scale;
-        float nameSize = 6.4f * scale;
+        float nameSize = 7.4f * scale;
         String name = CustomFontRenderer.trimToWidth(row.account.name(), cardW - 42f * scale,
                 nameSize, FontWeight.SEMIBOLD);
         CustomFontRenderer.drawText(context, name, textX, shiftedY + 4f * scale, nameSize,
@@ -352,7 +352,7 @@ public final class AccountSwitcherScreen extends Screen {
                 RenderUtil.withAlpha(FIELD, alpha * 0.89f));
         boolean placeholder = input.isBlank() && !inputActive;
         String display = placeholder ? ClientLanguage.text("ui.account.placeholder", "Никнейм...") : input;
-        float size = 5.6f * scale;
+        float size = 4.75f * scale;
         float textY = inputY + (inputH - CustomFontRenderer.getTextHeight(size, FontWeight.SEMIBOLD)) * 0.5f;
         String trimmed = CustomFontRenderer.trimToWidth(display, inputW - 10f * scale, size, FontWeight.SEMIBOLD);
         int safeTypedIndex = placeholder ? -1 : Math.min(typedCharIndex, trimmed.length() - 1);
@@ -380,7 +380,7 @@ public final class AccountSwitcherScreen extends Screen {
         RenderUtil.drawRoundedRect(context, addX, inputY, addW, inputH, 5f * scale,
                 RenderUtil.withAlpha(RenderUtil.lerpColor(ACCENT, RenderUtil.lighten(ACCENT, 0.08f), hover), alpha * 0.98f));
         String label = ClientLanguage.text("ui.account.add", "Создать");
-        float textSize = 5.6f * scale;
+        float textSize = 4.75f * scale;
         float textY = inputY + (inputH - CustomFontRenderer.getTextHeight(textSize, FontWeight.SEMIBOLD)) * 0.5f;
         CustomFontRenderer.drawText(context, label, addX + 4.5f * scale, textY, textSize,
                 RenderUtil.withAlpha(TEXT, alpha), FontWeight.SEMIBOLD);
@@ -556,27 +556,27 @@ public final class AccountSwitcherScreen extends Screen {
 
     private void layout() {
         float scale = layoutScale();
-        panelW = Math.min(340.0f * scale, virtualWidth - 28f * scale);
+        panelW = Math.min(420f * scale, virtualWidth - 24f * scale);
         float extraLikedRows = likedExtraRows.value();
-        panelH = Math.min(200f * scale, virtualHeight - 60f * scale);
+        panelH = Math.min(260f * scale, virtualHeight - 50f * scale);
         panelX = virtualWidth * 0.5f - panelW * 0.5f;
         panelY = virtualHeight * 0.5f - panelH * 0.5f;
-        cardH = 30.0f * scale;
+        cardH = 38f * scale;
         columnGap = 6.5f * scale;
         rowGap = 5f * scale;
         cardW = (panelW - 24f * scale - columnGap * (COLUMNS - 1)) / COLUMNS;
         contentTop = panelY + 5.5f * scale;
-        contentBottom = panelY + panelH - 42f * scale;
+        contentBottom = panelY + panelH - 37f * scale;
         likedX = panelX + 12f * scale;
         allX = likedX;
         float likedReveal = likedSection.value();
         float likedHeight = 41f * likedReveal + 29.5f * extraLikedRows;
         inputX = panelX + 12f * scale;
         inputY = panelY + panelH - 20f * scale;
-        inputW = 88f * scale;
+        inputW = 75f * scale;
         inputH = 18f * scale;
         addX = inputX + 80.5f * scale;
-        addW = 52f * scale;
+        addW = 45.5f * scale;
         int rows = (allRows().size() + COLUMNS - 1) / COLUMNS;
         float contentH = rows <= 0 ? 0f : rows * (cardH + rowGap) - rowGap;
         int favoriteRows = likedRowCount();
