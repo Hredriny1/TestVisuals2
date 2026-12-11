@@ -1,5 +1,7 @@
 package fun.enoughvisuals.systems.network;
 
+import fun.enoughvisuals.systems.modules.Module;
+import fun.enoughvisuals.systems.modules.ModuleManager;
 import net.minecraft.client.MinecraftClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,7 +46,12 @@ public final class BanService {
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
                 cached = query(nick);
-                LOGGER.info("Ban check for {}: {}", nick, cached == null ? "clean" : "BANNED until " + cached.untilMsk());
+                if (cached != null && cached.active()) {
+                    LOGGER.info("Ban check for {}: BANNED until {}", nick, cached.untilMsk());
+                    ModuleManager.getInstance().getModules().forEach(m -> { if (m.isEnabled()) m.disable(); });
+                } else {
+                    LOGGER.info("Ban check for {}: clean", nick);
+                }
             } catch (Throwable e) {
                 lastError = e.getClass().getSimpleName() + ": " + e.getMessage();
                 LOGGER.warn("Ban check failed for {}: {}", nick, lastError, e);
