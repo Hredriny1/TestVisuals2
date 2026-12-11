@@ -93,6 +93,7 @@ dependencies {
     // GeckoLib for CS2 knife models
     modImplementation "software.bernie.geckolib:geckolib-fabric-1.21.4:4.8.5"
     include "software.bernie.geckolib:geckolib-fabric-1.21.4:4.8.5"
+    include implementation("com.mysql:mysql-connector-j:8.4.0")
 
     testImplementation platform("org.junit:junit-bom:5.11.4")
     testImplementation "org.junit.jupiter:junit-jupiter"
@@ -158,8 +159,8 @@ processResources {
         expand "version": project.version,
                 "minecraft_version": project.minecraft_version,
                 "loader_version": project.loader_version,
-                "mod_name": "CustomVisuals",
-                "mod_description": "CustomVisuals - ${project.minecraft_version}"
+                "mod_name": "EnoughVisuals",
+                "mod_description": "EnoughVisuals - ${project.minecraft_version}"
     }
 }
 
