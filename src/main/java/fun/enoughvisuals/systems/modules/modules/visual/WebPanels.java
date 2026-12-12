@@ -80,6 +80,7 @@ import javax.imageio.stream.ImageOutputStream;
         category = Category.CLIENT
 )
 public class WebPanels extends Module {
+    private final BooleanSetting disableOnLowMemory = new BooleanSetting(this, "Отключить на слабых ПК", false);
     private static final double AUDIO_MAX_DISTANCE = 15.0;
     private static final long AUDIO_UPDATE_INTERVAL_MS = 100L;
 
@@ -158,6 +159,9 @@ public class WebPanels extends Module {
     private int sharedOutgoingCursor;
 
     public WebPanels() {
+        if (disableOnLowMemory.get() && Runtime.getRuntime().maxMemory() < 6L * 1024 * 1024 * 1024) {
+            this.setEnabled(false);
+        }
         instance = this;
     }
 
