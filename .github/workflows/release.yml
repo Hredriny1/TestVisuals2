@@ -45,6 +45,10 @@ jobs:
 
       - name: Build
         env:
+          ENOUGH_AES_KEY: ${{ secrets.ENOUGH_AES_KEY }}
+          ENOUGH_DB_USER: ${{ secrets.ENOUGH_DB_USER }}
+          ENOUGH_DB_PASS: ${{ secrets.ENOUGH_DB_PASS }}
+        env:
           DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
         run: ./gradlew remapJar --no-daemon --stacktrace
 
