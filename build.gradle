@@ -10,7 +10,9 @@ if (!infoVersionMatcher.find()) {
 }
 
 version = infoVersionMatcher.group(1)
-archivesBaseName = "CustomVisuals"
+base {
+    archivesName = "CustomVisuals"
+}
 group = project.maven_group
 
 base {
