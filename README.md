@@ -1,8 +1,12 @@
-#This project is a fork of Enough Visuals by Wounsee. The original code is licensed under the GNU General Public License v3.0. My changes are also licensed under the GNU General Public #License v3.0.
+# This project is a fork of Enough Visuals by Wounsee
 
-#License
+The original code is licensed under the GNU General Public License v3.0.
+My changes are also licensed under the GNU General Public License v3.0.
 
-#This project is licensed under the GNU General Public License v3.0. See the LICENSE file for details.
+## License
+
+This project is licensed under the GNU General Public License v3.0.
+See the [LICENSE](LICENSE) file for details.
 
 Based on Enough Visuals
 This project is a fork of Enough Visuals by Wounsee.
@@ -50,46 +54,3 @@ Original code is licensed under GPL-3.0. My changes are also licensed under GPL-
 ./gradlew runClient      # запуск клиента в dev-окружении
 ./gradlew remapJar       # обычный jar: build/libs/enoughvisuals-<версия>.jar
 ./gradlew test           # юнит-тесты
-```
-
-Ключ FunTime Events (нужен только для запуска из IDE) не хранится в репозитории: задайте переменную `ENOUGH_FUNTIME_EVENTS_API_KEY` или положите `funtime.events.api-key` в `run/enoughvisuals-dev.properties`.
-
-### Релизы
-
-Тег вида `v2.6` запускает GitHub Action (`.github/workflows/release.yml`): он собирает jar на Windows и публикует его в [Releases](../../releases). Вручную: вкладка Actions → Release → Run workflow.
-
-Версия мода берётся из `Info.VERSION` (`src/main/java/fun/enoughvisuals/Info.java`).
-
-## Структура проекта
-
-```
-src/main/java/fun/enoughvisuals/
-├── systems/      модули, настройки, конфиги, HUD, сеть, косметика, эмоции
-├── ui/           ClickGUI, главное меню, экраны, HUD-элементы
-├── utils/        рендер (шейдеры, блюр, шрифты), звук, игрок, система
-├── mixins/       миксины Minecraft
-└── port/         портированные эффекты и рендереры
-src/main/java/fun/wounsee/   мост косметики
-cosmetic-build/              вложенная сборка cosmetic-мода
-scripts/                     генерация шрифтовых атласов и иконок, тестовые скрипты
-native/cef-audio/            нативный мост звука CEF
-libs/                        локальные зависимости (MCEF, Pulse, FTE API)
-```
-
-### Добавление модуля
-
-1. Создайте класс в `systems/modules/modules/<category>/`, наследуйте `Module` и повесьте `@Register(name, id, description, category)`.
-2. Зарегистрируйте его в `EnoughCore.initializeClient()` через `ModuleManager.register(...)`.
-3. Добавьте строки перевода в `assets/enough/lang/*.json`.
-
-### Шрифты и иконки
-
-Атласы MSDF генерируются Python-скриптами из `scripts/font-assets` (зависимости — в `requirements.txt`). Проверка атласов входит в `./gradlew check`:
-
-```bash
-./gradlew auditFontAssets
-```
-
-## Лицензия
-
-Проект распространяется под [GNU GPL v3](LICENSE). Сторонние компоненты (Solar Icons, FunTimeEventsSDK, MCEF) распространяются на условиях своих лицензий.
