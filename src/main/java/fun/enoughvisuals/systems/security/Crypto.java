@@ -8,18 +8,22 @@ import java.nio.ByteBuffer;
 import java.security.SecureRandom;
 import java.util.Base64;
 
-/** AES-256-GCM. Key embedded. Encryption is mandatory. */
+/** AES-256-GCM. Key from ENOUGH_AES_KEY env var. Mandatory. */
 public final class Crypto {
     private static final String ALG = "AES/GCM/NoPadding";
     private static final int GCM_IV_LEN = 12;
     private static final int GCM_TAG_LEN = 128;
     private static final SecureRandom RNG = new SecureRandom();
-    private static final String KEY_B64 = "gUVMidfRUb5tzFtp+CGy9moUlHtSxxz+t70Nyhz07Ns=";
 
     private Crypto() {}
 
     private static SecretKey key() {
-        byte[] raw = Base64.getDecoder().decode(KEY_B64);
+        String b64 = System.getenv("ENOUGH_AES_KEY");
+        if (b64 == null || b64.isBlank()) {
+            throw new IllegalStateException("ENOUGH_AES_KEY not set");
+        }
+        byte[] raw = Base64.getDecoder().decode(b64.trim());
+        if (raw.length != 32) throw new IllegalStateException("ENOUGH_AES_KEY must be 32 bytes");
         return new SecretKeySpec(raw, "AES");
     }
 
