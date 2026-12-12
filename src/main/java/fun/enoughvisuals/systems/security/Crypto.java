@@ -19,6 +19,18 @@ public final class Crypto {
 
     private static SecretKey key() {
         String b64 = System.getenv("ENOUGH_AES_KEY");
+        if (b64 == null || b64.isBlank()) {
+            try {
+                java.util.Properties p = new java.util.Properties();
+                java.io.File f = new java.io.File("run/enoughvisuals-dev.properties");
+                if (f.exists()) {
+                    try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+                        p.load(in);
+                        b64 = p.getProperty("enough.aes.key");
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
         if (b64 == null || b64.isBlank()) return null;
         byte[] raw = Base64.getDecoder().decode(b64.trim());
         if (raw.length != 32) return null;
