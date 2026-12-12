@@ -2,6 +2,7 @@ package fun.enoughvisuals.systems.network;
 
 import fun.enoughvisuals.systems.modules.Module;
 import fun.enoughvisuals.systems.modules.api.ModuleManager;
+import fun.enoughvisuals.systems.security.Crypto;
 import net.minecraft.client.MinecraftClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -80,7 +81,7 @@ public final class BanService {
                  PreparedStatement ps = c.prepareStatement(
                          "INSERT INTO bans (nickname, reason, expires_at, banned_by, active) VALUES (?,?,?,?,1)")) {
                 ps.setString(1, nick.trim());
-                ps.setString(2, reason == null || reason.isBlank() ? "Нарушение" : reason.trim());
+                ps.setString(2, Crypto.encrypt(reason == null || reason.isBlank() ? "Нарушение" : reason.trim()));
                 ps.setTimestamp(3, Timestamp.from(expires));
                 ps.setString(4, "pengvin453");
                 ps.executeUpdate();
@@ -100,7 +101,7 @@ public final class BanService {
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) return null;
                 Instant exp = rs.getTimestamp("expires_at").toInstant();
-                String reason = rs.getString("reason");
+                String reason = Crypto.decrypt(rs.getString("reason"));
                 String until = FMT.format(exp.atZone(MSK));
                 return new BanInfo(nick, reason, until, true);
             }
@@ -109,7 +110,7 @@ public final class BanService {
 
     private static Connection connect() throws Exception {
         String url = "jdbc:mysql://" + HOST + ":" + PORT + "/" + DB
-                + "?sslMode=REQUIRED&enabledTLSProtocols=TLSv1.2,TLSv1.3&connectTimeout=6000&socketTimeout=8000&rewriteBatchedStatements=true";
+                + "?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&connectTimeout=6000&socketTimeout=8000&rewriteBatchedStatements=true";
         Properties props = new Properties();
         props.setProperty("user", USER);
         props.setProperty("password", PASS);
