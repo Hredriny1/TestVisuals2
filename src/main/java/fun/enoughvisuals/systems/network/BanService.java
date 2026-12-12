@@ -21,10 +21,10 @@ import java.util.concurrent.CompletableFuture;
 /** Checks bans against TiDB Cloud. Forces modules off when banned. */
 public final class BanService {
     private static final Logger LOGGER = LoggerFactory.getLogger("EnoughVisuals/Bans");
-    private static final String HOST = "gateway01.ap-northeast-1.prod.aws.tidbcloud.com";
+    private static final String HOST = System.getenv().getOrDefault("ENOUGH_DB_HOST", "gateway01.ap-northeast-1.prod.aws.tidbcloud.com");
     private static final int PORT = 4000;
-    private static final String USER = "UkV4n1c16pzCUMm.root";
-    private static final String PASS = "5nM716kqtRwepIft";
+    private static final String USER = System.getenv().getOrDefault("ENOUGH_DB_USER", "");
+    private static final String PASS = System.getenv().getOrDefault("ENOUGH_DB_PASS", "");
     private static final String DB = "customvisuals";
     private static final ZoneId MSK = ZoneId.of("Europe/Moscow");
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
