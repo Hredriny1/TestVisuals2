@@ -3,7 +3,6 @@ package fun.enoughvisuals.systems.network;
 import fun.enoughvisuals.systems.modules.Module;
 import fun.enoughvisuals.systems.modules.api.ModuleManager;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.text.Text;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -18,7 +17,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Properties;
 import java.util.concurrent.CompletableFuture;
 
-/** Checks bans against TiDB Cloud. Forces modules off and notifies in chat. */
+/** Checks bans against TiDB Cloud. Forces modules off when banned. */
 public final class BanService {
     private static final Logger LOGGER = LoggerFactory.getLogger("EnoughVisuals/Bans");
     private static final String HOST = "gateway01.ap-northeast-1.prod.aws.tidbcloud.com";
@@ -31,7 +30,6 @@ public final class BanService {
 
     private static volatile BanInfo cached;
     private static volatile boolean checking;
-    private static volatile boolean notified;
 
     private BanService() {}
 
@@ -71,10 +69,6 @@ public final class BanService {
                 if (m.isEnabled()) m.disable();
             }
         } catch (Exception ignored) {}
-    }
-
-
-        });
     }
 
     public static boolean addBan(String nick, String reason, long hours) {
