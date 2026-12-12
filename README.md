@@ -1,3 +1,9 @@
+#This project is a fork of Enough Visuals by Wounsee. The original code is licensed under the GNU General Public License v3.0. My changes are also licensed under the GNU General Public #License v3.0.
+
+#License
+
+#This project is licensed under the GNU General Public License v3.0. See the LICENSE file for details.
+
 Based on Enough Visuals
 This project is a fork of Enough Visuals by Wounsee.
 Original code is licensed under GPL-3.0. My changes are also licensed under GPL-3.0.
