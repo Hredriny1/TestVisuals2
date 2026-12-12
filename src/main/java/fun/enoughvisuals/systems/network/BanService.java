@@ -110,7 +110,7 @@ public final class BanService {
 
     private static Connection connect() throws Exception {
         String url = "jdbc:mysql://" + HOST + ":" + PORT + "/" + DB
-                + "?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&connectTimeout=6000&socketTimeout=8000&rewriteBatchedStatements=true";
+                + "?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&connectTimeout=6000&socketTimeout=8000&rewriteBatchedStatements=true&trustServerCertificate=false&verifyServerCertificate=true";
         Properties props = new Properties();
         props.setProperty("user", USER);
         props.setProperty("password", PASS);
