@@ -41,11 +41,17 @@ public class MixinParticleManager {
 
     @Inject(method = "addParticle(Lnet/minecraft/particle/ParticleEffect;DDDDDD)Lnet/minecraft/client/particle/Particle;", at = @At("HEAD"), cancellable = true)
     private void onAddCritParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ, CallbackInfoReturnable<Particle> cir) {
+        // Skip suppression for particles that can have null renderType (NO_RENDER etc.)
+        // Returning null for these causes NPE in ParticleManager.tick
+        if (parameters == null) return;
+        String name = parameters.toString();
+        if (name != null && (name.contains("NO_RENDER") || name.contains("no_render"))) {
+            return;
+        }
         if (isCritSuppressed(parameters)) {
             cir.setReturnValue(null);
             return;
         }
-        // Only suppress by distance/count if the particle is not a special no-render type
         if (!Optimization.shouldSpawnParticle(x, y, z)) {
             cir.setReturnValue(null);
         }
