@@ -112,6 +112,8 @@ public class MenuScreen extends Screen {
     private IntegratedToolPage.Type activeTool;
     private float scrollOffset;
     private float scrollTarget;
+    private float toolScroll;
+    private float toolScrollTarget;
     private float maxScroll;
     private float scrollbarAlpha;
     private boolean searchActive;
@@ -520,12 +522,18 @@ public class MenuScreen extends Screen {
 
         float toolsY = windowY + NAV_TOOLS_Y * scale;
         float toolRowH = NAV_TOOL_ROW_H * scale;
+        float toolsAreaH = (windowH - NAV_TOOLS_Y - 50f) * scale;
         List<IntegratedToolPage.Type> visibleTools = visibleTools();
+        float maxToolScroll = Math.max(0, visibleTools.size() * toolRowH - toolsAreaH);
+        toolScrollTarget = Math.max(0, Math.min(toolScrollTarget, maxToolScroll));
+        toolScroll += (toolScrollTarget - toolScroll) * 0.25f;
+        context.enableScissor((int) windowX, (int) toolsY, (int) (windowX + SIDEBAR_W * scale), (int) (toolsY + toolsAreaH));
         for (int i = 0; i < visibleTools.size(); i++) {
             IntegratedToolPage.Type visibleTool = visibleTools.get(i);
-            renderSidebarAction(context, mx, my, i + 3, toolsY + i * toolRowH, visibleTool.icon(),
+            renderSidebarAction(context, mx, my, i + 3, toolsY + i * toolRowH - toolScroll, visibleTool.icon(),
                     visibleTool.title(), visibleTool.iconWeight(), activeTool == visibleTool, alpha);
         }
+        context.disableScissor();
     }
 
     private void renderSidebarAction(DrawContext context, int mx, int my, int hoverIndex, float y,
