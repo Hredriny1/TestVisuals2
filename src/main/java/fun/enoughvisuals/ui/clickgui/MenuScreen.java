@@ -112,8 +112,7 @@ public class MenuScreen extends Screen {
     private IntegratedToolPage.Type activeTool;
     private float scrollOffset;
     private float scrollTarget;
-    private float toolScroll;
-    private float toolScrollTarget;
+
     private float maxScroll;
     private float scrollbarAlpha;
     private boolean searchActive;
@@ -485,6 +484,13 @@ public class MenuScreen extends Screen {
                 8.5f * scale, RenderUtil.withAlpha(TEXT_WHITE, alpha * brandIntro), FontWeight.SEMIBOLD);
         CustomFontRenderer.drawText(context, Info.VERSION, windowX + 38f * scale, windowY + 24.9f * scale,
                 6f * scale, RenderUtil.withAlpha(TEXT_DIM, 0.94f * alpha * brandIntro), FontWeight.REGULAR);
+        if (AdminToolPage.isAllowed()) {
+            float gearX = windowX + 38f * scale + CustomFontRenderer.getTextWidth(Info.VERSION, 6f * scale, FontWeight.REGULAR) + 6f * scale;
+            float gearY = windowY + 23f * scale;
+            boolean gearHover = hit(mx, my, gearX - 2f, gearY - 2f, 14f * scale, 14f * scale);
+            CustomFontRenderer.drawCenteredText(context, SolarIcons.SETTINGS, gearX + 5f * scale, gearY,
+                    9f * scale, RenderUtil.withAlpha(gearHover ? ACCENT_LIGHT : TEXT_DIM, alpha), FontWeight.SOLAR_ICONS);
+        }
 
         float categoryY = windowY + NAV_CATEGORY_Y * scale;
         float rowH = NAV_ROW_H * scale;
@@ -522,18 +528,12 @@ public class MenuScreen extends Screen {
 
         float toolsY = windowY + NAV_TOOLS_Y * scale;
         float toolRowH = NAV_TOOL_ROW_H * scale;
-        float toolsAreaH = (windowH - NAV_TOOLS_Y - 30f) * scale;
         List<IntegratedToolPage.Type> visibleTools = visibleTools();
-        float maxToolScroll = Math.max(0, visibleTools.size() * toolRowH - toolsAreaH);
-        toolScrollTarget = Math.max(0, Math.min(toolScrollTarget, maxToolScroll));
-        toolScroll += (toolScrollTarget - toolScroll) * 0.25f;
-        context.enableScissor((int) windowX, (int) toolsY, (int) (windowX + SIDEBAR_W * scale), (int) (toolsY + toolsAreaH));
         for (int i = 0; i < visibleTools.size(); i++) {
             IntegratedToolPage.Type visibleTool = visibleTools.get(i);
-            renderSidebarAction(context, mx, my, i + 3, toolsY + i * toolRowH - toolScroll, visibleTool.icon(),
+            renderSidebarAction(context, mx, my, i + 3, toolsY + i * toolRowH, visibleTool.icon(),
                     visibleTool.title(), visibleTool.iconWeight(), activeTool == visibleTool, alpha);
         }
-        context.disableScissor();
     }
 
     private void renderSidebarAction(DrawContext context, int mx, int my, int hoverIndex, float y,
@@ -1038,14 +1038,20 @@ public class MenuScreen extends Screen {
                     return true;
                 }
             }
+            if (AdminToolPage.isAllowed()) {
+                float gearX = windowX + 38f * scale + CustomFontRenderer.getTextWidth(Info.VERSION, 6f * scale, FontWeight.REGULAR) + 6f * scale;
+                float gearY = windowY + 23f * scale;
+                if (hit(mx, my, gearX - 2f, gearY - 2f, 14f * scale, 14f * scale)) {
+                    selectTool(IntegratedToolPage.Type.ADMIN);
+                    return true;
+                }
+            }
             float toolsY = windowY + NAV_TOOLS_Y * scale;
             float toolRowH = NAV_TOOL_ROW_H * scale;
             List<IntegratedToolPage.Type> types = visibleTools();
             int visibleToolCount = types.size();
             for (int i = 0; i < visibleToolCount; i++) {
-                float rowY = toolsY + i * toolRowH - toolScroll;
-                if (rowY + toolRowH < toolsY || rowY > toolsY + (windowH - NAV_TOOLS_Y - 30f) * scale) continue;
-                if (hit(mx, my, windowX + 8f * scale, rowY, sw - 16f * scale, toolRowH)) {
+                if (hit(mx, my, windowX + 8f * scale, toolsY + i * toolRowH, sw - 16f * scale, toolRowH)) {
                     if (i < types.size()) selectTool(types.get(i));
                     return true;
                 }
@@ -1117,10 +1123,6 @@ public class MenuScreen extends Screen {
         if (!canInteract()) return true;
         float mx = ScreenScaleUtil.screenToVirtual(mouseX);
         float my = ScreenScaleUtil.screenToVirtual(mouseY);
-        if (mx < windowX + SIDEBAR_W * scale && my > windowY + NAV_TOOLS_Y * scale) {
-            toolScrollTarget = Math.max(0, toolScrollTarget - (float) verticalAmount * 22f);
-            return true;
-        }
         if (hit(mx, my, contentX() - 2f * scale, contentY() - 3f * scale,
                 contentW() + 4f * scale, contentH() + 6f * scale)) {
             if (activeTool != null) return toolPage.mouseScrolled(mx, my, verticalAmount);

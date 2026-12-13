@@ -41,7 +41,6 @@ public final class IntegratedToolPage {
         INVENTORIES(SolarIcons.INVENTORY, "ui.inventory_manager.title", "Инвентари"),
         COSMETICS(SolarIcons.COSMETICS, "ui.client_tools.cosmetics.title", "Косметика"),
         EVENTS(SolarIcons.EVENTS, "ui.client_tools.events.title", "Ивенты"),
-        NOTES(SolarIcons.FOLDER, "ui.notes.title", "Заметки"),
         ADMIN(SolarIcons.SETTINGS, "ui.admin.title", "Админ");
 
         private final String icon;
@@ -68,8 +67,7 @@ public final class IntegratedToolPage {
                 case INVENTORIES -> "tool:inventory_manager";
                 case COSMETICS -> "tool:cosmetics";
                 case EVENTS -> "tool:events";
-                case NOTES -> "tool:notes";
-                case ADMIN -> "tool:admin";
+                                case ADMIN -> "tool:admin";
             };
         }
     }
@@ -199,10 +197,6 @@ public final class IntegratedToolPage {
         }
         if (type == Type.EVENTS) {
             eventsPage.render(context, x, y, width, height, scale, mouseX, mouseY, pageAlpha);
-            return;
-        }
-        if (type == Type.NOTES) {
-            notesPage.render(context, x, y, width, height, scale, mouseX, mouseY, pageAlpha);
             return;
         }
         if (type == Type.ADMIN) {
@@ -832,6 +826,7 @@ public final class IntegratedToolPage {
     }
 
     public boolean keyPressed(int key) {
+        if (type == Type.ADMIN) return adminPage.keyPressed(key);
         if (type == Type.MACROS && macroBinding) {
             state().macroKey = key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_DELETE
                     || key == GLFW.GLFW_KEY_BACKSPACE ? BindKeyUtil.NONE : key;
@@ -855,6 +850,7 @@ public final class IntegratedToolPage {
     }
 
     public boolean charTyped(char chr) {
+        if (type == Type.ADMIN) return adminPage.charTyped(chr);
         if (focusedInput == null) return false;
         if (!Character.isISOControl(chr) && focusedInput.value.length() < focusedInput.maxLength) {
             focusedInput.value += chr;
