@@ -522,7 +522,7 @@ public class MenuScreen extends Screen {
 
         float toolsY = windowY + NAV_TOOLS_Y * scale;
         float toolRowH = NAV_TOOL_ROW_H * scale;
-        float toolsAreaH = (windowH - NAV_TOOLS_Y - 50f) * scale;
+        float toolsAreaH = (windowH - NAV_TOOLS_Y - 30f) * scale;
         List<IntegratedToolPage.Type> visibleTools = visibleTools();
         float maxToolScroll = Math.max(0, visibleTools.size() * toolRowH - toolsAreaH);
         toolScrollTarget = Math.max(0, Math.min(toolScrollTarget, maxToolScroll));
@@ -1115,6 +1115,10 @@ public class MenuScreen extends Screen {
         if (!canInteract()) return true;
         float mx = ScreenScaleUtil.screenToVirtual(mouseX);
         float my = ScreenScaleUtil.screenToVirtual(mouseY);
+        if (mx < windowX + SIDEBAR_W * scale && my > windowY + NAV_TOOLS_Y * scale) {
+            toolScrollTarget = Math.max(0, toolScrollTarget - (float) verticalAmount * 22f);
+            return true;
+        }
         if (hit(mx, my, contentX() - 2f * scale, contentY() - 3f * scale,
                 contentW() + 4f * scale, contentH() + 6f * scale)) {
             if (activeTool != null) return toolPage.mouseScrolled(mx, my, verticalAmount);
