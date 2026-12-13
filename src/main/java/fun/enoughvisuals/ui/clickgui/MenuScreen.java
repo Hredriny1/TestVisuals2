@@ -1043,7 +1043,9 @@ public class MenuScreen extends Screen {
             List<IntegratedToolPage.Type> types = visibleTools();
             int visibleToolCount = types.size();
             for (int i = 0; i < visibleToolCount; i++) {
-                if (hit(mx, my, windowX + 8f * scale, toolsY + i * toolRowH, sw - 16f * scale, toolRowH)) {
+                float rowY = toolsY + i * toolRowH - toolScroll;
+                if (rowY + toolRowH < toolsY || rowY > toolsY + (windowH - NAV_TOOLS_Y - 30f) * scale) continue;
+                if (hit(mx, my, windowX + 8f * scale, rowY, sw - 16f * scale, toolRowH)) {
                     if (i < types.size()) selectTool(types.get(i));
                     return true;
                 }
